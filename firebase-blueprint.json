@@ -1,0 +1,249 @@
+{
+  "entities": {
+    "AcademyProfile": {
+      "title": "AcademyProfile",
+      "description": "Synced Ratescape Academy user preferences, gamification state, baseline financial metrics, spending limits, and 27-card Knowledge Album sync.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Display name shown in the user profile."
+        },
+        "lang": {
+          "type": "string",
+          "enum": ["sl", "en"],
+          "description": "Preferred UI language."
+        },
+        "dark": {
+          "type": "boolean",
+          "description": "Whether dark mode is enabled."
+        },
+        "boardTheme": {
+          "type": "string",
+          "enum": ["race", "gold"],
+          "description": "Active visual board theme."
+        },
+        "xp": {
+          "type": "number",
+          "description": "Academy experience points."
+        },
+        "coins": {
+          "type": "number",
+          "description": "CashCoins balance."
+        },
+        "streak": {
+          "type": "number",
+          "description": "Daily visit streak."
+        },
+        "lastVisitDate": {
+          "type": "string",
+          "maxLength": 16,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "Last visit date in YYYY-MM-DD."
+        },
+        "iqQuizScore": {
+          "type": "number",
+          "description": "Best score on the 60-second Financial IQ quiz (-1 if not taken)."
+        },
+        "completedModules": {
+          "type": "array",
+          "description": "Completed module IDs (max 10)."
+        },
+        "completedChallenges": {
+          "type": "array",
+          "description": "Recent daily challenge date keys (max 60)."
+        },
+        "unlockedItems": {
+          "type": "array",
+          "description": "Unlocked CashCoin store item IDs (max 20)."
+        },
+        "activeBadge": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Active mascot badge ID."
+        },
+        "useDemo": {
+          "type": "boolean",
+          "description": "Whether demo transactions are displayed."
+        },
+        "baselineIncome": {
+          "type": "number",
+          "description": "Monthly active income baseline in EUR."
+        },
+        "baselineCosts": {
+          "type": "number",
+          "description": "Monthly living costs baseline in EUR."
+        },
+        "baselinePassive": {
+          "type": "number",
+          "description": "Monthly passive income baseline in EUR."
+        },
+        "unlockedCards": {
+          "type": "array",
+          "description": "Unlocked RATESCAPE Knowledge Album card IDs (max 30)."
+        },
+        "gameStatsPlayed": {
+          "type": "number",
+          "description": "Synced games played count from RATESCAPE."
+        },
+        "gameStatsEscaped": {
+          "type": "number",
+          "description": "Synced Rat Race escapes from RATESCAPE."
+        },
+        "gameStatsWon": {
+          "type": "number",
+          "description": "Synced Freedom Ring wins from RATESCAPE."
+        },
+        "gameXp": {
+          "type": "number",
+          "description": "Synced XP from RATESCAPE board game."
+        },
+        "limitFood": {
+          "type": "number",
+          "description": "Monthly spending cap for food."
+        },
+        "limitPleasedad": {
+          "type": "number",
+          "description": "Monthly spending cap for pleasedads."
+        },
+        "limitSubs": {
+          "type": "number",
+          "description": "Monthly spending cap for subscriptions."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "lang",
+        "dark",
+        "boardTheme",
+        "xp",
+        "coins",
+        "streak",
+        "lastVisitDate",
+        "iqQuizScore",
+        "completedModules",
+        "completedChallenges",
+        "unlockedItems",
+        "activeBadge",
+        "useDemo",
+        "baselineIncome",
+        "baselineCosts",
+        "baselinePassive",
+        "unlockedCards",
+        "gameStatsPlayed",
+        "gameStatsEscaped",
+        "gameStatsWon",
+        "gameXp",
+        "limitFood",
+        "limitPleasedad",
+        "limitSubs",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CashflowTransaction": {
+      "title": "CashflowTransaction",
+      "description": "Personal income or expense ledger entry stored under a user's private transactions subcollection.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Transaction description."
+        },
+        "amount": {
+          "type": "number",
+          "description": "Positive euro amount."
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 16,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "Transaction date YYYY-MM-DD."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["income", "expense"],
+          "description": "Cashflow direction."
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Category identifier."
+        },
+        "tag": {
+          "type": "string",
+          "enum": ["active", "passive", "need", "want", "liability"],
+          "description": "RATESCAPE / Cashflow classification tag."
+        },
+        "recurring": {
+          "type": "boolean",
+          "description": "Whether entry recurs monthly."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "amount",
+        "date",
+        "type",
+        "category",
+        "tag",
+        "recurring",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/AcademyProfile"
+      },
+      "description": "Private owner-only Ratescape Academy profile & synced 27-card Knowledge Album state."
+    },
+    "/users/{userId}/transactions/{txId}": {
+      "schema": {
+        "$ref": "#/entities/CashflowTransaction"
+      },
+      "description": "Private owner-only personal cashflow transactions subcollection."
+    }
+  }
+}

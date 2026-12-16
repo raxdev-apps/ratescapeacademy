@@ -1,0 +1,8 @@
+{
+  "name": "Ratescape Academy",
+  "description": "Finančna akademija in spremljevalec družabne igre RATESCAPE — sledilnik denarnega toka, šola vlaganja, 27 kartic znanja in simulator svobode.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

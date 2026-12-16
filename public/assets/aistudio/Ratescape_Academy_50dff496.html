@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ratescape Academy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap&subset=latin-ext" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config={theme:{extend:{colors:{acc:'rgb(var(--acc) / <alpha-value>)',gold:'#F59E0B',ink:{950:'#070D1A',900:'#0F172A',800:'#1E293B'}},fontFamily:{sans:['"Plus Jakarta Sans"','system-ui','sans-serif']}}}}
+</script>
+<style>
+/* VOICE: confident, playful fintech coach for students — short copy, numbers first
+   IDEA: a bank app that doubles as a game console — the Escape Meter is the hero instrument
+   PICTURE: the 60-second quiz card on the landing; the radial Escape Meter on the dashboard
+   COLOUR and TYPE: slate night #0F172A/#1E293B, emerald #10B981 lead, gold #F59E0B for coins only; Plus Jakarta Sans
+   LAYOUT: sticky top bar with XP + coins + language, bottom tab bar on phones, cards that stack under 640px */
+:root{--acc:16 185 129;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:84px}
+body{margin:0;background:#070D1A;color:#E2E8F0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(900px 500px at 85% -10%,rgb(var(--acc)/.16),transparent 60%),radial-gradient(700px 420px at -10% 30%,rgba(245,158,11,.08),transparent 60%),#070D1A}
+.glass{background:linear-gradient(180deg,rgba(30,41,59,.72),rgba(15,23,42,.72));border:1px solid rgba(148,163,184,.14);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:20px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.fade{animation:fade .35s ease both}@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.pop{animation:pop .4s cubic-bezier(.2,1.4,.4,1) both}@keyframes pop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+input,select,textarea{font-size:16px}
+.fld{width:100%;background:rgba(15,23,42,.8);border:1px solid rgba(148,163,184,.2);border-radius:12px;padding:11px 13px;color:#F1F5F9;outline:none;transition:border-color .15s,box-shadow .15s}
+.fld:focus{border-color:rgb(var(--acc));box-shadow:0 0 0 3px rgb(var(--acc)/.25)}
+button:focus-visible,a:focus-visible{outline:2px solid rgb(var(--acc));outline-offset:2px}
+input[type=range]{accent-color:rgb(var(--acc));width:100%}
+input[type=checkbox]{accent-color:rgb(var(--acc));width:20px;height:20px}
+.grid-bg{background-image:linear-gradient(rgba(148,163,184,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.07) 1px,transparent 1px);background-size:28px 28px}
+.scroll-x{overflow-x:auto;scrollbar-width:none}.scroll-x::-webkit-scrollbar{display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="root">
+  <div style="max-width:720px;margin:0 auto;padding:80px 24px;text-align:center">
+    <h1 style="font-size:40px;line-height:1.05;margin:0 0 12px;font-weight:800">ratescape<span style="color:#10B981">.</span></h1>
+    <p style="color:#94A3B8">Nalagam … / Loading …</p>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/lucide-react@0.460.0/dist/umd/lucide-react.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<script type="text/babel" data-presets="react">
+const {useState,useEffect,useMemo,useRef}=React;
+const LR=window.LucideReact||{};
+function Ic({n,className="w-5 h-5",...p}){const C=LR[n];return C?<C className={className} strokeWidth={2} aria-hidden="true" {...p}/>:<span className={className+" inline-block rounded-full bg-current opacity-30"}/>}
+
+/* =====================================================================
+   I18N — every language is one block. To add a language: copy the "en"
+   block in STR and in each content object (C.*) and translate it.
+   ===================================================================== */
+let LANG="sl";
+const LANGS=[["sl","SL"],["en","EN"]];
+const A="Aktiva/Investicija";
+const STR={
+sl:{
+ locale:"sl-SI",months:["jan","feb","mar","apr","maj","jun","jul","avg","sep","okt","nov","dec"],monthsL:["januar","februar","marec","april","maj","junij","julij","avgust","september","oktober","november","december"],
+ fmtDate:(d,m)=>`${d}. ${m}`,
+ nav_home:"Domov",nav_dash:"Nadzorna plošča",nav_dash_s:"Plošča",nav_school:"Finančna šola",nav_school_s:"Šola",nav_store:"Trgovina",nav_game:"Igra",lang:"Jezik",streak:"Zaporedni dnevi beleženja",
+ hero_pill:"Finančna pismenost, ki je šola ne uči",hero_h1:"Šola te je naučila delati za denar. Tukaj se naučiš, kako denar dela zate.",
+ hero_p:"Nihče ti ni razložil razlike med aktivo in pasivo, obrestno-obrestnega računa ali zakaj višja plača še ne pomeni svobode. Spremljaj svoj denar, uči se po načelih Roberta Kiyosakija, zbiraj XP in CashCoine – in izmeri, kako daleč si od pobega iz podganje dirke.",
+ cta_quiz:"Reši kviz v 60 sekundah",cta_dash:"Odpri nadzorno ploščo",stats:[["4","tečaji po Kiyosakiju"],["5","stopenj do Mojstra"],["100 %","= pobeg iz dirke"]],
+ feats:[["nadzor","LineChart","Spremljaj in pobegni","Beleži prihodke in stroške z oznakami Kiyosakija. Merilnik pobega pokaže, koliko stroškov že pokrije tvoja aktiva."],["sola","GraduationCap","Uči se v 7 minutah","Štirje kratki moduli z resničnimi scenariji mladih in mini kvizom za XP in CashCoine."],["trgovina","Gift","Zasluži in odkleni","Zbrane CashCoine zamenjaj za simulator svobode, predloge, značke in teme."]],
+ quiz_meta:"60 sekund · 5 vprašanj",quiz_title:"Kakšen je tvoj finančni IQ?",quiz_sub:"Kdaj boš pobegnil podganji dirki? Pet resničnih situacij, en iskren odgovor na vsako.",quiz_start:"Začni kviz",quiz_q:n=>`Vprašanje ${n} / 5`,cancel:"Prekliči",
+ quiz_bonus:c=>`Začetni bonus: +50 XP in +${c} CashCoinov!`,fs_your:"tvoj Freedom Score",your_result:"Tvoj rezultat",escape_est:y=><>Ocenjen čas do pobega pri trenutnih navadah: <b className="text-white">~{y} let</b> <span className="text-slate-500">(igriva ocena)</span></>,
+ to_dash:"Na nadzorno ploščo",retry:"Ponovi",set_base:"Nastavi svoje izhodišče",
+ ob_title:"Tvoje izhodišče",ob_sub:"Tri številke in tvoj Merilnik pobega takoj pokaže, kje si. Vse lahko kasneje spremeniš.",ob_inc:"Mesečni prihodki",ob_exp:"Mesečni življenjski stroški",ob_pas:"Mesečni pasivni prihodki (dividende, obresti …)",ob_save:"Shrani in odpri ploščo",ob_err:"Vpiši vsaj mesečne stroške.",ob_toast:"Izhodišče shranjeno: +20 XP",ob_preview:p=>`Tvoj začetni pobeg: ${p} %`,
+ dash_title:"Pobeg iz podganje dirke",dash_sub:"Vsak vnos: +10 XP · prvi vnos dneva: +5 CashCoinov bonusa",demo:"Demo podatki",demo_off:"Demo podatki odstranjeni. Tvoji vnosi so ostali.",demo_on:"Demo podatki naloženi – poglej merilnik in alarme.",
+ saved_bonus:(c,s)=>`Vnos shranjen: +10 XP, +${c} CashCoinov (dnevni bonus, niz ${s} ${s===1?"dan":"dni"})`,saved:"Vnos shranjen: +10 XP, +2 CashCoina",saved_edit:"Spremembe shranjene.",
+ alarm_over:(c,a,b)=>`Alarm: limit za »${c}« je presežen (${a} / ${b}).`,alarm_near:(p,c)=>`Pozor: porabil si ${p} % limita za »${c}«.`,deleted:(c,a)=>`Izbrisano: ${c} ${a}`,undo:"Razveljavi",
+ budget_toast:"Proračunski izziv opravljen: +20 XP, +15 CashCoinov",empty_t:"Tvoja plošča je še prazna",empty_x:"Naloži demo podatke in v sekundi poglej grafe, merilnik pobega in alarme – ali dodaj svoj prvi vnos.",load_demo:"Naloži demo podatke",first_entry:"Prvi vnos",
+ meter:"Merilnik pobega",meter_txt:(a,b)=><>Pasivni prihodki <b className="text-white num">{a}</b> ÷ življenjski stroški <b className="text-white num">{b}</b>. Pri 100 % si teoretično zunaj podganje dirke.</>,meter_note:"Nakupi aktive (ETF, izobraževanje) se ne štejejo kot strošek.",meter_base:"Prikazano je tvoje izhodišče iz uvoda, dokler ta mesec ne zabeležiš stroškov.",meter_done:"Pobegnil si!",meter_prog:"poti do svobode",
+ st_inc:"Prihodki",st_exp:"Odhodki",st_pas:"Pasivni prihodki",st_flow:"Denarni tok",insights:"Pametni vpogledi",insights_empty:"Za ta mesec še ni dovolj podatkov za vpoglede.",
+ budget_ch:<><b className="text-white">Dnevni proračunski izziv:</b> ostani pod vsemi limiti</>,claim:"Prevzemi",claimed:"Prevzeto danes",over:"Limit presežen",
+ cf_title:"Denarni tok · 6 mesecev",alloc:"Aktiva proti pasivi",alloc_exp:"Odhodki",ratio:"Razmerje aktiva : pasiva",new_entry:"Nov vnos",tx_title:"Transakcije",lim_title:"Pametni alarmi · limiti",bills_title:"Položnice in mesečni vnosi",
+ a_lim_over:(c,a,b)=>`Limit za »${c}« presežen: ${a} od ${b}.`,a_lim_near:(c,p,a,b)=>`»${c}«: porabljenih ${p} % limita (${a} / ${b}).`,a_bill_over:(n,a,d)=>`Položnica »${n}« (${a}) je zapadla pred ${d} ${d===1?"dnevom":"dnevi"}.`,a_bill_due:(n,a,d)=>`Položnica »${n}« (${a}) zapade ${d===0?"danes":d===1?"jutri":`čez ${d} dni`}.`,
+ a_wish:(p,a)=>`Ta mesec si za želje porabil ${p} % prihodkov – preusmeri ${a} v aktivo.`,a_inv_ok:p=>`Odlično: ${p} % prihodkov je šlo v aktivo.`,a_inv_low:p=>`V aktivo si usmeril ${p} % prihodkov. Cilj je vsaj 20 %.`,a_liab:(a,y)=>`Pasive te ta mesec stanejo ${a}, kar je ${y} na leto. Katero lahko odpoveš?`,a_free:"Pasivni prihodki pokrijejo vse tvoje življenjske stroške. Pobegnil si podganji dirki!",a_gap:a=>`Do pobega ti manjka ${a} pasivnega prihodka na mesec.`,
+ out:"Odhodek",in:"Prihodek",amount:"Znesek (€)",cat:"Kategorija",date:"Datum",tag:"Kiyosaki oznaka",tag_hint:"Prihodek z oznako »Aktiva« šteje v Merilnik pobega kot pasivni prihodek.",note_ph:"Opomba (neobvezno)",err_amt:"Vpiši znesek, večji od 0 €.",err_date:"Izberi datum.",save_btn:"Shrani vnos · +10 XP",save_edit:"Shrani spremembe",repeat:"Ponavljaj vsak mesec na ta dan",edit_title:"Uredi vnos",
+ search_ph:"Išči po kategoriji ali opombi",no_tx:"Ni transakcij za ta mesec.",del:"Izbriši",edit:"Uredi",rec_badge:"mesečno",
+ lim_set:(c,a)=>`Limit za »${c}« nastavljen na ${a}.`,lim_err:"Vpiši limit, večji od 0 €.",lim_empty:"Nastavi mesečni limit, npr. 50 € za hitro hrano in kavo. Pri 80 % in 100 % dobiš opozorilo.",lim_rm:"Odstrani limit",lim_over_s:"Limit presežen",lim_near_s:"Blizu limita",add_limit:"Dodaj limit",limit_eur:"Limit v evrih",
+ bill_name:"Ime položnice",bill_ph:"npr. Spletni tečaj",bill_day:"Dan v mesecu",bill_err:"Izpolni ime, znesek in dan v mesecu (1–31).",bill_added:"Opomnik dodan.",bill_add:"Dodaj opomnik",bills_empty:"Dodaj ponavljajoče se položnice in naročnine. Opozorilo dobiš 5 dni pred rokom.",paid:"Plačano",bill_paid:n=>`»${n}« plačano in zabeleženo: +5 XP`,paid_next:d=>`Plačano · naslednjič čez ${d} dni`,overdue:d=>`Zamuda ${d} ${d===1?"dan":"dni"}`,due_today:"Zapade danes",due_in:d=>`Zapade čez ${d} ${d===1?"dan":"dni"}`,day:"dan",remove:"Odstrani",
+ rec_title:"Samodejni mesečni vnosi",rec_empty:"Ob vnosu obkljukaj »Ponavljaj vsak mesec« in vnos (npr. plača ali dividende) se bo vsak mesec dodal sam.",rec_day:d=>`vsak ${d}. v mesecu`,
+ school_title:"Finančna šola",school_sub:"Štirje kratki moduli po načelih Roberta Kiyosakija. Vsak se konča z mini kvizom: +100 XP in +40 CashCoinov.",progress:"Napredek",module:n=>`Modul ${n}`,done_n:n=>`Opravljeno ${n}/3`,in_prog:"V teku",min:n=>`${n} min`,start:"Začni",again:"Ponovi",
+ disclaimer:"Vsebina je izobraževalna in ni finančni nasvet. Pretekli donosi ne zagotavljajo prihodnjih.",all_modules:"Vsi moduli",reading:(n,m)=>`Modul ${n} · ${m} min branja`,takeaways:"Ključna spoznanja",scenario:"Scenarij iz resničnega življenja",mini_quiz:"Mini kviz",pass_req:"Za opravljen modul: 2 / 3",submit:"Oddaj odgovore",passed:"Modul opravljen!",not_passed:"Skoraj – preberi še enkrat in poskusi znova.",retry_q:"Znova",next_module:"Naslednji modul",
+ module_toast:(t,c,b)=>`Modul »${t}« opravljen: +100 XP, +${c} CashCoinov${b?" (bonus za 3/3)":""}`,
+ store_title:"Trgovina",store_sub:"CashCoine zaslužiš z beleženjem, tečaji, dosežki in proračunskimi izzivi.",balance:"Tvoje stanje",kinds:{tool:"Orodje",tpl:"Predloga",theme:"Tema",badge:"Značka"},need:n=>`Manjka ti še ${n} CashCoinov. Opravi modul ali beleži stroške.`,unlocked:n=>`Odklenjeno: ${n}`,
+ use_theme:"Uporabi temo",active_theme:"Aktivna tema",show_profile:"Pokaži na profilu",on_profile:"Na profilu",open_tpl:"Odpri predlogo",open_below:"Odprt spodaj",unlock:"Odkleni",
+ sim_locked_t:"Simulator obresti & datuma svobode je zaklenjen",sim_locked_x:"Odkleni ga za 120 CashCoinov in izračunaj, kdaj tvoj portfelj pokrije stroške.",
+ ach_title:"Dosežki",ach_sub:"Odklenejo se sami, ko jih dosežeš s svojimi (ne demo) podatki.",ach_toast:(n,x,c)=>`Dosežek odklenjen: ${n} · +${x} XP, +${c} CashCoinov`,level_up:n=>`Nova stopnja: ${n}!`,
+ tpl_unlocked:"Odklenjena predloga",tpl_sub:"Kopiraj tabelo in jo prilepi v Excel, Google Preglednice ali Notion – stolpci se ohranijo.",copy:"Kopiraj tabelo",copied:"Predloga kopirana – prilepi v Excel ali Notion.",copy_fail:"Kopiranje ni uspelo. Označi tabelo in kopiraj ročno.",
+ calc_title:"Obrestno-obrestni simulator",final_val:"Končna vrednost",paid_in:"Vplačano",interest:"Obresti",today_l:"danes",value_l:"— vrednost",deposits_l:"- - vplačila",in_years:n=>`čez ${n} let`,c_start:"Začetni znesek",c_monthly:"Mesečni vložek",c_rate:"Letni donos",c_period:"Obdobje",yrs:"let",
+ free_title:"Datum svobode",free_cover:"Pasivni prihodki pokrijejo stroške",already:"že danes!",over60:"več kot 60 let",in_ym:(y,m)=>`čez ${y} let in ${m} mes.`,f_exp:"Mesečni življenjski stroški",f_pas:"Trenutni pasivni prihodki",f_port:"Trenutni portfelj",f_monthly:"Mesečno investiram",f_note:"Predpostavka: iz portfelja letno dvigneš 4 % (pravilo 4 %). Stroški in pasivni prihodki so predizpolnjeni iz tega meseca ali iz tvojega izhodišča. Izračun je poenostavljen, brez davkov in inflacije.",
+ wl_err:"Vpiši veljaven e-naslov ali uporabniško ime (vsaj 3 znaki).",wl_joined:"Na čakalni listi si! +15 XP, +10 CashCoinov",wl_upd:"Prijava posodobljena.",wl_ok:"Prijava potrjena:",wl_txt:"Ko RATESCAPE Game zažene, si med prvimi na vrsti.",change:"Spremeni",wl_ph:"tvoj@email.si ali @uporabnik",wl_btn:"Pridruži se čakalni listi",wl_label:"E-naslov ali uporabniško ime",wl_local:"Prijava se v tej različici shrani le v tvojem brskalniku.",more:"Več o igri",
+ game_desc:"Sodobna digitalna družabna igra, navdihnjena s klasičnimi igrami o denarnem toku. Simuliraj resnične kariere, stranske posle, tržne zlome ter nepremičninske in poslovne priložnosti – in v večigralskem načinu pobegni podganji dirki pred prijatelji.",
+ game_feats:[["Briefcase","Resnične kariere","Začni kot študent, oblikovalec, programer ali medicinska sestra – z realno plačo in stroški."],["Rocket","Stranski posli","Zaženi spletno trgovino, kanal ali aplikacijo in jo skaliraj."],["TrendingDown","Tržni zlomi","Krize, inflacija in panika. Kdo kupuje, ko drugi prodajajo?"],["Building2","Nepremičnine & posli","Pogajaj se za stanovanja, lokale in deleže v podjetjih."],["Users","Večigralski način","Tekmuj s prijatelji ali razredom, kdo prvi pobegne podganji dirki."]],
+ board:["Plača","Priložnost","Trg","Otrok","Posel","Zlom","Dividenda","Davki","Priložnost","Odpoved","Nepremičnina","Dobrodelnost"],board_c:"Hitri pas",board_s:"cilj vsake igre",
+ foot:<><b className="text-slate-300">ratescape.</b> · Izobraževalna vsebina, ne finančni nasvet. Podatki ostanejo v tvojem brskalniku.</>,reset:"Ponastavi vse",reset_t:"Ponastavim vse podatke?",reset_x:"Izbrisani bodo vsi vnosi, limiti, napredek tečajev, dosežki, XP, CashCoini in odklenjeni predmeti. Tega ni mogoče razveljaviti.",reset_yes:"Da, ponastavi",reset_done:"Vse je ponastavljeno. Nov začetek!",close:"Zapri",
+},
+en:{
+ locale:"en-IE",months:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],monthsL:["January","February","March","April","May","June","July","August","September","October","November","December"],
+ fmtDate:(d,m)=>`${d} ${m}`,
+ nav_home:"Home",nav_dash:"Dashboard",nav_dash_s:"Dashboard",nav_school:"Money School",nav_school_s:"School",nav_store:"Store",nav_game:"Game",lang:"Language",streak:"Logging streak (days)",
+ hero_pill:"The money skills school never taught you",hero_h1:"School taught you to work for money. Here you learn how money works for you.",
+ hero_p:"Nobody explained the difference between assets and liabilities, how compound interest works, or why a bigger salary still isn't freedom. Track your money, learn Robert Kiyosaki's principles, collect XP and CashCoins – and measure how far you are from escaping the rat race.",
+ cta_quiz:"Take the 60-second quiz",cta_dash:"Open the dashboard",stats:[["4","Kiyosaki-style courses"],["5","levels to Master"],["100%","= out of the rat race"]],
+ feats:[["nadzor","LineChart","Track and escape","Log income and spending with Kiyosaki tags. The Escape Meter shows how much of your costs your assets already cover."],["sola","GraduationCap","Learn in 7 minutes","Four short modules with real scenarios from young people and a mini quiz for XP and CashCoins."],["trgovina","Gift","Earn and unlock","Trade CashCoins for the freedom simulator, templates, badges and themes."]],
+ quiz_meta:"60 seconds · 5 questions",quiz_title:"What's your money IQ?",quiz_sub:"When will you escape the rat race? Five real situations, one honest answer each.",quiz_start:"Start the quiz",quiz_q:n=>`Question ${n} / 5`,cancel:"Cancel",
+ quiz_bonus:c=>`Starter bonus: +50 XP and +${c} CashCoins!`,fs_your:"your Freedom Score",your_result:"Your result",escape_est:y=><>Estimated time to escape with your current habits: <b className="text-white">~{y} years</b> <span className="text-slate-500">(a playful estimate)</span></>,
+ to_dash:"Go to dashboard",retry:"Retake",set_base:"Set your starting point",
+ ob_title:"Your starting point",ob_sub:"Three numbers and your Escape Meter shows where you stand. You can change everything later.",ob_inc:"Monthly income",ob_exp:"Monthly living costs",ob_pas:"Monthly passive income (dividends, interest …)",ob_save:"Save and open dashboard",ob_err:"Enter at least your monthly costs.",ob_toast:"Starting point saved: +20 XP",ob_preview:p=>`Your starting escape: ${p}%`,
+ dash_title:"Escape the rat race",dash_sub:"Every entry: +10 XP · first entry of the day: +5 CashCoin bonus",demo:"Demo data",demo_off:"Demo data removed. Your own entries stayed.",demo_on:"Demo data loaded – check the meter and alerts.",
+ saved_bonus:(c,s)=>`Entry saved: +10 XP, +${c} CashCoins (daily bonus, ${s}-day streak)`,saved:"Entry saved: +10 XP, +2 CashCoins",saved_edit:"Changes saved.",
+ alarm_over:(c,a,b)=>`Alert: your “${c}” limit is exceeded (${a} / ${b}).`,alarm_near:(p,c)=>`Heads up: you've used ${p}% of your “${c}” limit.`,deleted:(c,a)=>`Deleted: ${c} ${a}`,undo:"Undo",
+ budget_toast:"Budget challenge done: +20 XP, +15 CashCoins",empty_t:"Your dashboard is still empty",empty_x:"Load demo data to see the charts, Escape Meter and alerts in a second – or add your first entry.",load_demo:"Load demo data",first_entry:"First entry",
+ meter:"Escape Meter",meter_txt:(a,b)=><>Passive income <b className="text-white num">{a}</b> ÷ living costs <b className="text-white num">{b}</b>. At 100% you're out of the rat race, in theory.</>,meter_note:"Buying assets (ETFs, education) doesn't count as a living cost.",meter_base:"Showing your starting point until you log costs this month.",meter_done:"You escaped!",meter_prog:"of the way to freedom",
+ st_inc:"Income",st_exp:"Spending",st_pas:"Passive income",st_flow:"Cash flow",insights:"Smart insights",insights_empty:"Not enough data this month for insights yet.",
+ budget_ch:<><b className="text-white">Daily budget challenge:</b> stay under every limit</>,claim:"Claim",claimed:"Claimed today",over:"Limit exceeded",
+ cf_title:"Cash flow · 6 months",alloc:"Assets vs liabilities",alloc_exp:"Spending",ratio:"Asset : liability ratio",new_entry:"New entry",tx_title:"Transactions",lim_title:"Smart alerts · limits",bills_title:"Bills and monthly entries",
+ a_lim_over:(c,a,b)=>`“${c}” limit exceeded: ${a} of ${b}.`,a_lim_near:(c,p,a,b)=>`“${c}”: ${p}% of limit used (${a} / ${b}).`,a_bill_over:(n,a,d)=>`Bill “${n}” (${a}) was due ${d} day${d===1?"":"s"} ago.`,a_bill_due:(n,a,d)=>`Bill “${n}” (${a}) is due ${d===0?"today":d===1?"tomorrow":`in ${d} days`}.`,
+ a_wish:(p,a)=>`You spent ${p}% of your income on wants this month – redirect ${a} into assets.`,a_inv_ok:p=>`Great: ${p}% of your income went into assets.`,a_inv_low:p=>`You put ${p}% of your income into assets. Aim for at least 20%.`,a_liab:(a,y)=>`Liabilities cost you ${a} this month – that's ${y} a year. Which one can you cancel?`,a_free:"Your passive income covers all your living costs. You've escaped the rat race!",a_gap:a=>`You need ${a} more passive income per month to escape.`,
+ out:"Expense",in:"Income",amount:"Amount (€)",cat:"Category",date:"Date",tag:"Kiyosaki tag",tag_hint:"Income tagged “Asset” counts as passive income in the Escape Meter.",note_ph:"Note (optional)",err_amt:"Enter an amount above €0.",err_date:"Pick a date.",save_btn:"Save entry · +10 XP",save_edit:"Save changes",repeat:"Repeat every month on this day",edit_title:"Edit entry",
+ search_ph:"Search category or note",no_tx:"No transactions this month.",del:"Delete",edit:"Edit",rec_badge:"monthly",
+ lim_set:(c,a)=>`Limit for “${c}” set to ${a}.`,lim_err:"Enter a limit above €0.",lim_empty:"Set a monthly limit, e.g. €50 for fast food and coffee. You'll get a warning at 80% and 100%.",lim_rm:"Remove limit",lim_over_s:"Limit exceeded",lim_near_s:"Close to limit",add_limit:"Add limit",limit_eur:"Limit in euros",
+ bill_name:"Bill name",bill_ph:"e.g. Online course",bill_day:"Day of month",bill_err:"Fill in a name, amount and day of the month (1–31).",bill_added:"Reminder added.",bill_add:"Add reminder",bills_empty:"Add recurring bills and subscriptions. You'll be warned 5 days before they're due.",paid:"Paid",bill_paid:n=>`“${n}” paid and logged: +5 XP`,paid_next:d=>`Paid · next in ${d} days`,overdue:d=>`${d} day${d===1?"":"s"} overdue`,due_today:"Due today",due_in:d=>`Due in ${d} day${d===1?"":"s"}`,day:"day",remove:"Remove",
+ rec_title:"Automatic monthly entries",rec_empty:"Tick “Repeat every month” when logging and the entry (e.g. salary or dividends) adds itself every month.",rec_day:d=>`every month on day ${d}`,
+ school_title:"Money School",school_sub:"Four short modules based on Robert Kiyosaki's ideas. Each ends with a mini quiz: +100 XP and +40 CashCoins.",progress:"Progress",module:n=>`Module ${n}`,done_n:n=>`Passed ${n}/3`,in_prog:"In progress",min:n=>`${n} min`,start:"Start",again:"Retake",
+ disclaimer:"Educational content, not financial advice. Past returns don't guarantee future ones.",all_modules:"All modules",reading:(n,m)=>`Module ${n} · ${m} min read`,takeaways:"Key takeaways",scenario:"Real-life scenario",mini_quiz:"Mini quiz",pass_req:"To pass: 2 / 3",submit:"Submit answers",passed:"Module passed!",not_passed:"Almost – read it again and retry.",retry_q:"Retry",next_module:"Next module",
+ module_toast:(t,c,b)=>`Module “${t}” passed: +100 XP, +${c} CashCoins${b?" (3/3 bonus)":""}`,
+ store_title:"Store",store_sub:"Earn CashCoins by logging, taking courses, unlocking achievements and budget challenges.",balance:"Your balance",kinds:{tool:"Tool",tpl:"Template",theme:"Theme",badge:"Badge"},need:n=>`You need ${n} more CashCoins. Pass a module or log your spending.`,unlocked:n=>`Unlocked: ${n}`,
+ use_theme:"Use theme",active_theme:"Active theme",show_profile:"Show on profile",on_profile:"On profile",open_tpl:"Open template",open_below:"Open below",unlock:"Unlock",
+ sim_locked_t:"Compound interest & freedom date simulator is locked",sim_locked_x:"Unlock it for 120 CashCoins and find out when your portfolio covers your costs.",
+ ach_title:"Achievements",ach_sub:"They unlock by themselves when you reach them with your own (non-demo) data.",ach_toast:(n,x,c)=>`Achievement unlocked: ${n} · +${x} XP, +${c} CashCoins`,level_up:n=>`New level: ${n}!`,
+ tpl_unlocked:"Unlocked template",tpl_sub:"Copy the table and paste it into Excel, Google Sheets or Notion – columns are kept.",copy:"Copy table",copied:"Template copied – paste it into Excel or Notion.",copy_fail:"Copy failed. Select the table and copy it by hand.",
+ calc_title:"Compound interest simulator",final_val:"Final value",paid_in:"Paid in",interest:"Interest",today_l:"today",value_l:"— value",deposits_l:"- - deposits",in_years:n=>`in ${n} years`,c_start:"Starting amount",c_monthly:"Monthly deposit",c_rate:"Yearly return",c_period:"Period",yrs:"yrs",
+ free_title:"Freedom date",free_cover:"Passive income covers your costs",already:"already today!",over60:"more than 60 years",in_ym:(y,m)=>`in ${y} years and ${m} months`,f_exp:"Monthly living costs",f_pas:"Current passive income",f_port:"Current portfolio",f_monthly:"I invest monthly",f_note:"Assumes you withdraw 4% of the portfolio a year (the 4% rule). Costs and passive income are pre-filled from this month or your starting point. Simplified: no taxes or inflation.",
+ wl_err:"Enter a valid email or username (at least 3 characters).",wl_joined:"You're on the waitlist! +15 XP, +10 CashCoins",wl_upd:"Sign-up updated.",wl_ok:"Sign-up confirmed:",wl_txt:"When RATESCAPE Game launches, you'll be among the first in line.",change:"Change",wl_ph:"you@email.com or @username",wl_btn:"Join the waitlist",wl_label:"Email or username",wl_local:"In this version your sign-up is saved only in your browser.",more:"More about the game",
+ game_desc:"A modern digital board game inspired by classic cash-flow games. Simulate real careers, side hustles, market crashes, and real estate and business deals – and escape the rat race before your friends in multiplayer mode.",
+ game_feats:[["Briefcase","Real careers","Start as a student, designer, developer or nurse – with a realistic salary and costs."],["Rocket","Side hustles","Launch an online store, a channel or an app and scale it."],["TrendingDown","Market crashes","Crises, inflation and panic. Who buys when everyone sells?"],["Building2","Real estate & deals","Negotiate for flats, shops and company shares."],["Users","Multiplayer","Race friends or your class to escape the rat race first."]],
+ board:["Paycheck","Opportunity","Market","Baby","Business","Crash","Dividend","Taxes","Opportunity","Layoff","Real estate","Charity"],board_c:"Fast Track",board_s:"the goal of every game",
+ foot:<><b className="text-slate-300">ratescape.</b> · Educational content, not financial advice. Your data stays in your browser.</>,reset:"Reset everything",reset_t:"Reset all data?",reset_x:"All entries, limits, course progress, achievements, XP, CashCoins and unlocked items will be deleted. This can't be undone.",reset_yes:"Yes, reset",reset_done:"Everything's reset. Fresh start!",close:"Close",
+}};
+const t=k=>{const v=STR[LANG][k];return v===undefined?STR.sl[k]:v};
+
+/* content per language (C.<name>[LANG]) */
+const C={
+cats:{en:{"Študentsko delo / plača":"Student job / salary","Stranski posel":"Side hustle","Dividende":"Dividends","Obresti":"Interest","Najemnina (oddajanje)":"Rental income","Darilo / žepnina":"Gift / allowance","Drugo":"Other","Hrana":"Groceries","Hitra hrana & kava":"Fast food & coffee","Stanovanje & položnice":"Housing & bills","Prevoz":"Transport","Naročnine":"Subscriptions","Zabava & izhodi":"Fun & going out","Oblačila":"Clothes","Obroki & krediti":"Instalments & loans","Izobraževanje":"Education","Investicije (ETF, delnice)":"Investments (ETFs, stocks)","Ostalo":"Misc."}},
+tags:{sl:{Aktivni:"Aktivni prihodek (delo)",[A]:"Aktiva / pasivni prihodek",Potreba:"Potreba","Želja":"Želja",Pasiva:"Pasiva"},en:{Aktivni:"Active income (work)",[A]:"Asset / passive income",Potreba:"Need","Želja":"Want",Pasiva:"Liability"}},
+levels:{sl:["Finančni Začetnik","Varčevalec","Lovec na aktivo","Graditelj sistemov","Mojster Aktive"],en:["Finance Beginner","Saver","Asset Hunter","System Builder","Asset Master"]},
+demoNotes:{sl:["Študentski servis","Izplačilo ETF","Prodaja digitalnih predlog","Varčevalni račun","Sostanovanje","Trgovina","Kava na faksu","Mesečna vozovnica","Pretočne storitve","Koncert","Telefon na obroke","Mesečni nakup ETF","Superge","Najemnina sobe","Glasbena naročnina","Obrok za telefon","Mobilni paket"],en:["Student job agency","ETF payout","Digital template sales","Savings account","Shared flat","Supermarket","Coffee on campus","Monthly pass","Streaming services","Concert","Phone on instalments","Monthly ETF buy","Sneakers","Room rent","Music subscription","Phone instalment","Mobile plan"]},
+hook:{sl:[
+ {q:"Nepričakovano dobiš 200 €. Kaj narediš?",o:["Takoj kupim nekaj, kar si že dolgo želim","Pol zapravim, pol prihranim","Vse na varčevalni račun","Del v ETF, del v novo veščino"]},
+ {q:"Imaš pet naročnin. Koliko jih res uporabljaš?",o:["Ne vem niti, koliko jih plačujem","Vem, ampak me ne moti","Enkrat letno počistim","Vsak mesec preverim in odpovem odvečne"]},
+ {q:"Prijatelj predlaga konzolo po sistemu »kupi zdaj, plačaj pozneje«.",o:["Seveda, saj je samo 25 € na mesec","Če ni obresti, je v redu","Počakam, da prihranim","Najprej zgradim prihodek, ki jo bo plačal"]},
+ {q:"Stanovanje, ki ga odplačuješ s kreditom in v njem živiš, je…",o:["Moja največja aktiva","Ne vem","Odvisno od cene","Pasiva – vsak mesec jemlje denar iz žepa"]},
+ {q:"Koliko mesecev bi preživel brez kakršnegakoli prihodka?",o:["Niti enega","Približno en mesec","Okoli tri mesece","Šest mesecev ali več"]}],
+en:[
+ {q:"You unexpectedly get €200. What do you do?",o:["Buy something I've wanted for ages, right away","Spend half, save half","Put it all in savings","Some into an ETF, some into a new skill"]},
+ {q:"You have five subscriptions. How many do you really use?",o:["I don't even know how many I pay for","I know, but it doesn't bother me","I clean them up once a year","I check monthly and cancel the extras"]},
+ {q:"A friend suggests a console on “buy now, pay later”.",o:["Sure, it's only €25 a month","Fine, if there's no interest","I'll wait until I've saved up","First I'll build income that pays for it"]},
+ {q:"A home you live in and pay off with a mortgage is…",o:["My biggest asset","No idea","Depends on the price","A liability – it takes money out of my pocket every month"]},
+ {q:"How many months could you get by with no income at all?",o:["Not even one","About one month","Around three months","Six months or more"]}]},
+personas:{sl:[
+ {min:0,name:"Ujetnik podganje dirke",icon:"Repeat",text:"Denar pride in gre. Dobra novica: to je najpogostejša začetna točka in povsem popravljiva. Začni z beleženjem stroškov in prvim tečajem."},
+ {min:40,name:"Pametni varčevalec",icon:"PiggyBank",text:"Imaš dobre navade in nadzor. Naslednji korak: denar, ki ga prihraniš, mora začeti delati zate."},
+ {min:75,name:"Bodoči investitor",icon:"Rocket",text:"Razmišljaš kot lastnik aktive. Zdaj zgradi sistem, ki bo tvoje mesečne stroške pokril sam."}],
+en:[
+ {min:0,name:"Rat Race Prisoner",icon:"Repeat",text:"Money comes and goes. Good news: it's the most common starting point and completely fixable. Start by logging your spending and taking the first course."},
+ {min:40,name:"Smart Saver",icon:"PiggyBank",text:"You have good habits and control. Next step: the money you save has to start working for you."},
+ {min:75,name:"Future Investor",icon:"Rocket",text:"You think like an asset owner. Now build a system that covers your monthly costs on its own."}]},
+courses:{sl:[
+ {id:"m1",title:"Temelji denarja",sub:"Zakaj te šola uči delati za denar, namesto da bi denar delal zate",min:6,icon:"Landmark",
+  body:["Šola te pripravi na to, da boš dober zaposleni: dobre ocene, varna služba, redna plača. Nihče pa te ne nauči, kaj narediti z denarjem, ko ga enkrat zaslužiš. Zato veliko ljudi z višjo plačo samo poveča stroške in ostane na istem mestu. Temu Robert Kiyosaki reče podganja dirka.","Ključ je preprosta definicija: aktiva ti denar prinaša v žep, pasiva ti ga jemlje iz žepa. Ni pomembno, kako stvar imenuje banka ali oglas. Pomembno je, v katero smer vsak mesec teče denar."],
+  take:["Aktiva = denar teče k tebi (delnice z dividendami, posel, oddajanje, digitalni produkti).","Pasiva = denar teče od tebe (obroki, naročnine, avto na kredit za užitek).","Bogati najprej kupujejo aktivo, ki nato plačuje njihove želje.","Višja plača brez nadzora stroškov pomeni le hitrejšo podganjo dirko."],
+  sc:{t:"Lukovih 1.500 € od poletnega dela",x:"Luka (19) je čez poletje zaslužil 1.500 €. Možnost A: nov telefon za 1.200 € in še 24 € na mesec za paket. Možnost B: 300 € varnostne rezerve, 700 € v razpršen ETF in 500 € za rabljen telefon. A mu že prvi mesec ustvari pasivo, B pa začne graditi stroj, ki bo nekoč plačal naslednji telefon."},
+  quiz:[{q:"Kaj je aktiva po Kiyosakiju?",o:["Vse, kar ima visoko ceno","Kar ti redno prinaša denar v žep","Vse, kar je zapisano na tvoje ime","Stvar, ki jo lahko prodaš"],a:1,e:"Aktiva ustvarja denarni tok k tebi. Cena ali lastništvo nista dovolj."},
+        {q:"Avto na kredit, ki ga uporabljaš za vikend izlete, je…",o:["Aktiva, ker ima vrednost","Pasiva, ker ti vsak mesec jemlje denar","Investicija","Nevtralen"],a:1,e:"Obrok, gorivo, zavarovanje in servis vsak mesec odtekajo iz žepa."},
+        {q:"Kaj je podganja dirka?",o:["Tekmovanje za najboljše ocene","Ko z višjim prihodkom rastejo tudi stroški in nikoli nič ne ostane","Hitro trgovanje z delnicami","Delo v več službah hkrati"],a:1,e:"Več zaslužiš, več zapraviš – in kolo se vrti naprej."}]},
+ {id:"m2",title:"Prvi zaslužek & Nadzor",sub:"Kako povečati aktivni prihodek in zgraditi varnostno rezervo brez odpovedovanja življenju",min:7,icon:"Wallet",
+  body:["Prvi korak ni investiranje, ampak nadzor. Če ne veš, kam gre tvoj denar, ga ne moreš usmeriti v aktivo. Dober začetek je pravilo 50/30/20: polovica za potrebe, 30 % za želje in 20 % zase, za varčevanje in investicije.","Najmočnejša navada je »najprej plačaj sebi«: ko dobiš denar, takoj prestaviš svoj delež na ločen račun in šele nato zapravljaš. Hkrati delaš na višjem prihodku. Nova veščina, bolje plačano študentsko delo ali majhen stranski posel pogosto prinesejo več kot rezanje vsake kave."],
+  take:["Najprej plačaj sebi – avtomatsko, isti dan, ko dobiš denar.","Varnostna rezerva naj pokrije 3–6 mesecev nujnih stroškov.","Odpovej naročnine, ki jih ne uporabljaš; želje omeji, ne prepovej.","Vlaganje v veščine je pogosto najhitrejša pot do višjega prihodka."],
+  sc:{t:"Nikinih 450 € študentskega dela",x:"Nika vsak mesec zasluži 450 €. Na dan izplačila samodejno prestavi 90 € (20 %) na varčevalni račun. V sedmih mesecih ima 630 € rezerve, kar pokrije tri mesece njenih nujnih stroškov. Ko se ji pokvari prenosnik, ji ni treba kupovati na obroke."},
+  quiz:[{q:"Kaj pomeni »najprej plačaj sebi«?",o:["Najprej si kupiš nagrado","Del prihodka takoj prestaviš v varčevanje ali investicije, preden zapravljaš","Najprej plačaš položnice","Sam sebi določiš višjo plačo"],a:1,e:"Varčevanje ni ostanek na koncu meseca, ampak prvi strošek."},
+        {q:"Koliko naj pokrije varnostna rezerva?",o:["En vikend","3–6 mesecev nujnih stroškov","Letni dopust","Ni potrebna, če imaš kartico"],a:1,e:"Rezerva te varuje pred dragimi krediti, ko gre kaj narobe."},
+        {q:"Po pravilu 50/30/20 gre za želje…",o:["50 %","20 %","30 %","10 %"],a:2,e:"50 % potrebe, 30 % želje, 20 % zate."}]},
+ {id:"m3",title:"Investiranje za mlade",sub:"Obrestno-obrestni račun, ETF-ji, inflacija in kako začeti z malimi zneski",min:8,icon:"TrendingUp",
+  body:["Tvoja največja prednost je čas. Obrestno-obrestni račun pomeni, da donos ustvarja nov donos. Če od 20. leta vsak mesec vložiš 100 € in bi portfelj v povprečju rasel 7 % na leto, bi imel pri 60 letih okoli 262.000 €, čeprav bi sam vplačal le 48.000 €. Donos ni zagotovljen, čas pa dela zate.","Inflacija je tihi davek: pri 3 % letni inflaciji ima 1.000 € čez 10 let le še okoli 744 € današnje kupne moči. Denar, ki samo leži, izgublja vrednost. ETF (borzni sklad) je košarica stotin ali tisočev podjetij v enem nakupu – razpršen, poceni in primeren za začetek z majhnimi zneski."],
+  take:["Začni zgodaj – čas je pomembnejši od zneska.","Pravilo 72: 72 ÷ letni donos ≈ leta do podvojitve denarja.","ETF-ji z nizkimi stroški so razpršen začetek za mlade.","Investiraj le denar, ki ga 5+ let ne potrebuješ, in ob padcih ne paniciraj."],
+  sc:{t:"Ana proti Maji",x:"Ana začne pri 20 letih vlagati 100 € na mesec in po 10 letih preneha. Maja začne pri 30 in vlaga 100 € na mesec 30 let. Pri enakem 7 % donosu ima Ana pri 60 letih okoli 140.000 €, Maja okoli 122.000 €, čeprav je Ana vplačala trikrat manj. Zgodnji začetek je supermoč."},
+  quiz:[{q:"Kaj je obrestno-obrestni račun?",o:["Obresti, ki jih banki plačaš dvakrat","Donos, ki ustvarja nov donos","Davek na obresti","Posebna vrsta kredita"],a:1,e:"Zaslužek se prišteje glavnici in naslednje leto služi tudi on."},
+        {q:"Pri 8 % letnem donosu se denar po pravilu 72 podvoji v približno…",o:["4 letih","9 letih","15 letih","72 letih"],a:1,e:"72 ÷ 8 = 9 let."},
+        {q:"Kaj je ETF?",o:["Kriptovaluta","Košarica številnih vrednostnih papirjev v enem nakupu","Bančni kredit","Vrsta zavarovanja"],a:1,e:"En nakup, veliko podjetij – razpršenost brez velikega kapitala."}]},
+ {id:"m4",title:"Gradnja posla & Sistemov",sub:"Kako ustvariti ponavljajoče se prihodke, ki presegajo mesečne stroške",min:7,icon:"Boxes",
+  body:["Kiyosakijev kvadrant denarnega toka deli ljudi na štiri skupine: zaposlene (E), samozaposlene (S), lastnike sistemov oziroma poslov (B) in investitorje (I). E in S menjata čas za denar. B in I gradita sisteme, ki delajo tudi takrat, ko ju ni zraven.","Pot iz podganje dirke je na papirju preprosta: zgradi ponavljajoče se prihodke, ki presegajo tvoje mesečne stroške. Digitalni produkti, naročnine, majhna spletna trgovina ali storitev, ki jo lahko predaš drugim – nekaj, kar ustvariš enkrat in prodaš večkrat. Dobiček nato reinvestiraš v novo aktivo."],
+  take:["E in S = menjava časa za denar; B in I = sistemi in kapital.","Išči prihodke, ki se ponavljajo in ne zahtevajo tvoje ure za vsak evro.","Ustvari enkrat, prodaj večkrat: predloge, tečaji, aplikacije.","Dobiček iz posla usmeri v aktivo, ne v dražji življenjski slog."],
+  sc:{t:"Timove Notion predloge",x:"Tim (21) je naredil Notion predlogo za študijski urnik in jo prodaja po 9 €. Na mesec proda 25 kosov, kar je 225 € skoraj brez dodatnega dela. Polovico vloži v ETF, polovico v oglaševanje nove predloge. Po letu ima tri produkte, njegove študentske stroške pa pokrije sistem sam."},
+  quiz:[{q:"V katerem kvadrantu ljudje gradijo sisteme, ki delajo brez njih?",o:["E – zaposleni","S – samozaposleni","B – lastniki poslov","V nobenem"],a:2,e:"B kvadrant: sistem in ekipa delata namesto tebe."},
+        {q:"Kdaj si po Kiyosakiju zunaj podganje dirke?",o:["Ko imaš višjo plačo kot starši","Ko pasivni prihodki presežejo mesečne stroške","Ko odplačaš avto","Ko imaš 10.000 € na računu"],a:1,e:"To meri tudi tvoj Merilnik pobega."},
+        {q:"Kaj je pametno narediti z dobičkom stranskega posla?",o:["Takoj dvigniti življenjski slog","Reinvestirati v novo aktivo","Ga pustiti na tekočem računu","Kupiti avto na kredit"],a:1,e:"Aktiva kupuje novo aktivo – tako se kolo zavrti v tvojo korist."}]}],
+en:[
+ {id:"m1",title:"Money Basics",sub:"Why school teaches you to work for money instead of making money work for you",min:6,icon:"Landmark",
+  body:["School prepares you to be a good employee: good grades, a safe job, a steady paycheck. But nobody teaches you what to do with money once you earn it. That's why many people simply raise their spending when they get a raise and stay stuck in the same place. Robert Kiyosaki calls this the rat race.","The key is one simple definition: an asset puts money in your pocket, a liability takes money out of it. It doesn't matter what a bank or an ad calls something. What matters is which way the money flows every month."],
+  take:["Asset = money flows to you (dividend stocks, a business, rentals, digital products).","Liability = money flows away from you (instalments, subscriptions, a car on credit for fun).","The rich buy assets first and let those assets pay for their wants.","A higher salary without control over costs just means a faster rat race."],
+  sc:{t:"Luka's €1,500 summer job",x:"Luka (19) earned €1,500 over the summer. Option A: a new €1,200 phone plus a €24 monthly plan. Option B: €300 emergency fund, €700 into a diversified ETF and €500 for a used phone. A creates a liability in month one; B starts building a machine that will one day pay for his next phone."},
+  quiz:[{q:"What is an asset according to Kiyosaki?",o:["Anything with a high price","Something that regularly puts money in your pocket","Everything registered in your name","Something you can sell"],a:1,e:"An asset creates cash flow towards you. Price or ownership alone isn't enough."},
+        {q:"A car on credit that you use for weekend trips is…",o:["An asset, because it has value","A liability, because it takes money every month","An investment","Neutral"],a:1,e:"The instalment, fuel, insurance and servicing leave your pocket every month."},
+        {q:"What is the rat race?",o:["Competing for the best grades","When costs rise with income and nothing is ever left","Fast stock trading","Working several jobs at once"],a:1,e:"Earn more, spend more – and the wheel keeps turning."}]},
+ {id:"m2",title:"First Income & Control",sub:"How to grow your active income and build an emergency fund without giving up your life",min:7,icon:"Wallet",
+  body:["The first step isn't investing, it's control. If you don't know where your money goes, you can't direct it into assets. A good start is the 50/30/20 rule: half for needs, 30% for wants and 20% for yourself – saving and investing.","The most powerful habit is “pay yourself first”: when money arrives, you move your share to a separate account right away and only then spend. At the same time, work on earning more. A new skill, a better-paid student job or a small side hustle often brings more than cutting every coffee."],
+  take:["Pay yourself first – automatically, on the day the money arrives.","Your emergency fund should cover 3–6 months of essential costs.","Cancel subscriptions you don't use; limit wants, don't ban them.","Investing in skills is often the fastest route to a higher income."],
+  sc:{t:"Nika's €450 student job",x:"Nika earns €450 a month. On payday she automatically moves €90 (20%) to a savings account. In seven months she has a €630 emergency fund – three months of her essential costs. When her laptop breaks, she doesn't have to buy on instalments."},
+  quiz:[{q:"What does “pay yourself first” mean?",o:["You buy yourself a treat first","You move part of your income into savings or investments before spending","You pay your bills first","You give yourself a raise"],a:1,e:"Saving isn't what's left at the end of the month; it's the first expense."},
+        {q:"How much should an emergency fund cover?",o:["One weekend","3–6 months of essential costs","Your summer holiday","Nothing, if you have a card"],a:1,e:"An emergency fund protects you from expensive loans when something goes wrong."},
+        {q:"Under the 50/30/20 rule, wants get…",o:["50%","20%","30%","10%"],a:2,e:"50% needs, 30% wants, 20% for you."}]},
+ {id:"m3",title:"Investing for Young People",sub:"Compound interest, ETFs, inflation and how to start with small amounts",min:8,icon:"TrendingUp",
+  body:["Your biggest advantage is time. Compound interest means returns earn new returns. If you invest €100 a month from age 20 and the portfolio grew 7% a year on average, you'd have around €262,000 at 60 – while paying in only €48,000 yourself. Returns aren't guaranteed, but time works for you.","Inflation is a silent tax: at 3% a year, €1,000 is worth only about €744 in today's money after 10 years. Money that just sits loses value. An ETF (exchange-traded fund) is a basket of hundreds or thousands of companies in one purchase – diversified, cheap and good for starting with small amounts."],
+  take:["Start early – time matters more than the amount.","Rule of 72: 72 ÷ yearly return ≈ years until your money doubles.","Low-cost ETFs are a diversified start for young investors.","Only invest money you won't need for 5+ years, and don't panic in a dip."],
+  sc:{t:"Ana vs Maja",x:"Ana starts investing €100 a month at 20 and stops after 10 years. Maja starts at 30 and invests €100 a month for 30 years. With the same 7% return, at 60 Ana has about €140,000 and Maja about €122,000 – even though Ana paid in three times less. Starting early is a superpower."},
+  quiz:[{q:"What is compound interest?",o:["Interest you pay the bank twice","Returns that earn new returns","A tax on interest","A special kind of loan"],a:1,e:"Earnings are added to the principal, and next year they earn too."},
+        {q:"At an 8% yearly return, the rule of 72 says money doubles in about…",o:["4 years","9 years","15 years","72 years"],a:1,e:"72 ÷ 8 = 9 years."},
+        {q:"What is an ETF?",o:["A cryptocurrency","A basket of many securities in one purchase","A bank loan","A type of insurance"],a:1,e:"One purchase, many companies – diversification without big capital."}]},
+ {id:"m4",title:"Building Businesses & Systems",sub:"How to create recurring income that exceeds your monthly costs",min:7,icon:"Boxes",
+  body:["Kiyosaki's Cashflow Quadrant splits people into four groups: employees (E), the self-employed (S), owners of systems or businesses (B) and investors (I). E and S trade time for money. B and I build systems that work even when they aren't there.","On paper, the way out of the rat race is simple: build recurring income that's bigger than your monthly costs. Digital products, subscriptions, a small online store or a service you can hand over to others – something you create once and sell many times. Then reinvest the profit into new assets."],
+  take:["E and S = trading time for money; B and I = systems and capital.","Look for income that repeats and doesn't need your hour for every euro.","Create once, sell many times: templates, courses, apps.","Put business profit into assets, not a more expensive lifestyle."],
+  sc:{t:"Tim's Notion templates",x:"Tim (21) made a Notion template for study schedules and sells it for €9. He sells 25 a month – €225 with almost no extra work. Half goes into an ETF, half into ads for a new template. A year later he has three products, and the system covers his student costs by itself."},
+  quiz:[{q:"In which quadrant do people build systems that work without them?",o:["E – employees","S – self-employed","B – business owners","None"],a:2,e:"The B quadrant: a system and a team work instead of you."},
+        {q:"When are you out of the rat race, according to Kiyosaki?",o:["When you earn more than your parents","When passive income exceeds monthly costs","When your car is paid off","When you have €10,000 in the bank"],a:1,e:"That's exactly what your Escape Meter measures."},
+        {q:"What's smart to do with side-hustle profit?",o:["Upgrade your lifestyle right away","Reinvest it into new assets","Leave it in your current account","Buy a car on credit"],a:1,e:"Assets buy new assets – that's how the wheel turns in your favour."}]}]},
+store:{sl:{"calc":["Simulator obresti & datuma svobode","Izračunaj rast portfelja in mesec, ko bodo pasivni prihodki pokrili tvoje stroške."],"tpl-notion":["Notion: Kiyosaki mesečni proračun","Tabela kategorij z oznakami, limiti in razliko – kopiraj v Notion."],"tpl-excel":["Excel: Bilanca aktive in pasive","Pregled neto vrednosti s formulami za mesečni denarni tok."],"th-gold":["Tema Zlata doba","Zlati poudarki po celotni aplikaciji."],"th-ocean":["Tema Neon ocean","Hladni cian poudarki za nočno učenje."],"b-early":["Zgodnji vlagatelj","Za tiste, ki razumejo moč časa."],"b-div":["Lovec na dividende","Denar, ki prihaja sam od sebe."],"b-escape":["Pobegli podgani","Legendarna značka za profil."]},
+       en:{"calc":["Interest & freedom date simulator","See your portfolio grow and the month your passive income covers your costs."],"tpl-notion":["Notion: Kiyosaki monthly budget","Category table with tags, limits and difference – copy into Notion."],"tpl-excel":["Excel: Asset & liability balance sheet","Net-worth overview with formulas for monthly cash flow."],"th-gold":["Golden Age theme","Gold accents across the whole app."],"th-ocean":["Neon Ocean theme","Cool cyan accents for late-night learning."],"b-early":["Early Investor","For those who get the power of time."],"b-div":["Dividend Hunter","Money that arrives by itself."],"b-escape":["Rat Race Escapee","A legendary profile badge."]}},
+ach:{sl:{first:["Prvi korak","Prvi lasten vnos"],streak7:["Teden discipline","7 dni zapored beležiš"],etf:["Prvi vlagatelj","Prva lastna investicija"],half:["Na pol poti","50 % na Merilniku pobega"],scholar:["Diplomant","Vsi 4 moduli opravljeni"],budget5:["Proračunski mojster","5 opravljenih proračunskih izzivov"],free:["Pobegnil!","100 % na Merilniku pobega"]},
+     en:{first:["First step","Your first own entry"],streak7:["Week of discipline","7 days of logging in a row"],etf:["First investor","Your first own investment"],half:["Halfway there","50% on the Escape Meter"],scholar:["Graduate","All 4 modules passed"],budget5:["Budget master","5 budget challenges completed"],free:["Escaped!","100% on the Escape Meter"]}},
+tpl:{sl:{
+ "tpl-notion":{head:["Kategorija","Oznaka","Mesečni limit (€)","Porabljeno (€)","Razlika (€)"],rows:[["Hrana","Potreba","150","",""],["Stanovanje & položnice","Potreba","250","",""],["Prevoz","Potreba","35","",""],["Hitra hrana & kava","Želja","50","",""],["Zabava & izhodi","Želja","70","",""],["Naročnine","Pasiva","20","",""],["Investicije (ETF)","Aktiva/Investicija","100","",""],["Varnostna rezerva","Aktiva/Investicija","60","",""]]},
+ "tpl-excel":{head:["Postavka","Vrsta","Vrednost (€)","Mesečni denarni tok (€)"],rows:[["ETF portfelj","Aktiva","1200","6"],["Varčevalni račun","Aktiva","800","2"],["Digitalni produkti","Aktiva","0","120"],["Telefon na obroke","Pasiva","-350","-29"],["Naročnine","Pasiva","0","-25"],["SKUPAJ","","=SUM(C2:C6)","=SUM(D2:D6)"]]}},
+en:{
+ "tpl-notion":{head:["Category","Tag","Monthly limit (€)","Spent (€)","Difference (€)"],rows:[["Groceries","Need","150","",""],["Housing & bills","Need","250","",""],["Transport","Need","35","",""],["Fast food & coffee","Want","50","",""],["Fun & going out","Want","70","",""],["Subscriptions","Liability","20","",""],["Investments (ETF)","Asset","100","",""],["Emergency fund","Asset","60","",""]]},
+ "tpl-excel":{head:["Item","Type","Value (€)","Monthly cash flow (€)"],rows:[["ETF portfolio","Asset","1200","6"],["Savings account","Asset","800","2"],["Digital products","Asset","0","120"],["Phone on instalments","Liability","-350","-29"],["Subscriptions","Liability","0","-25"],["TOTAL","","=SUM(C2:C6)","=SUM(D2:D6)"]]}}},
+};
+const c=k=>C[k][LANG]||C[k].sl;
+const catL=x=>(LANG!=="sl"&&C.cats[LANG]&&C.cats[LANG][x])||x;
+const tagL=x=>c("tags")[x]||x;
+
+/* ---------- helpers ---------- */
+const KEY="ratescape-academy-v1",OLD_KEY="aktiva-app-v1";
+const pad=n=>String(n).padStart(2,"0");
+const ds=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today=()=>ds(new Date());
+const mkey=s=>s.slice(0,7);
+const uid=()=>Math.random().toString(36).slice(2,10);
+const eur=n=>{const r=Math.round((n||0)*100)/100;const fr=Math.abs(r%1)>0.001;return new Intl.NumberFormat(t("locale"),{style:"currency",currency:"EUR",minimumFractionDigits:fr?2:0,maximumFractionDigits:fr?2:0}).format(r)};
+const eur0=n=>new Intl.NumberFormat(t("locale"),{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(Math.round(n||0));
+const mLabel=k=>`${t("monthsL")[+k.slice(5)-1]} ${k.slice(0,4)}`;
+const lastMonths=n=>{const d=new Date();const out=[];for(let i=n-1;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1);out.push(`${x.getFullYear()}-${pad(x.getMonth()+1)}`)}return out};
+const fmtDate=s=>{const [,m,d]=s.split("-");return t("fmtDate")(+d,t("months")[+m-1])};
+const parseNum=v=>parseFloat(String(v).replace(",","."));
+
+/* ---------- domain ---------- */
+const TAGS=["Potreba","Želja",A,"Pasiva"];
+const TAG_IN=["Aktivni",A];
+const TAG_COL={Potreba:"#60A5FA","Želja":"#F59E0B",[A]:"rgb(var(--acc))",Pasiva:"#F43F5E",Aktivni:"#94A3B8"};
+const CAT_IN=[["Študentsko delo / plača","Aktivni"],["Stranski posel",A],["Dividende",A],["Obresti",A],["Najemnina (oddajanje)",A],["Darilo / žepnina","Aktivni"],["Drugo","Aktivni"]];
+const CAT_OUT=[["Hrana","Potreba"],["Hitra hrana & kava","Želja"],["Stanovanje & položnice","Potreba"],["Prevoz","Potreba"],["Naročnine","Pasiva"],["Zabava & izhodi","Želja"],["Oblačila","Želja"],["Obroki & krediti","Pasiva"],["Izobraževanje",A],["Investicije (ETF, delnice)",A],["Ostalo","Želja"]];
+const LEVELS=[0,250,600,1100,1800];
+const levelOf=xp=>{let i=0;LEVELS.forEach((l,j)=>{if(xp>=l)i=j});return{i,name:c("levels")[i],from:LEVELS[i],to:LEVELS[i+1]??null}};
+const THEMES={smaragd:"16 185 129",zlata:"250 204 21",ocean:"34 211 238"};
+const STORE=[{id:"calc",kind:"tool",price:120,icon:"Calculator"},{id:"tpl-notion",kind:"tpl",price:80,icon:"FileText"},{id:"tpl-excel",kind:"tpl",price:80,icon:"FileSpreadsheet"},{id:"th-gold",kind:"theme",price:60,icon:"Palette",theme:"zlata"},{id:"th-ocean",kind:"theme",price:60,icon:"Palette",theme:"ocean"},{id:"b-early",kind:"badge",price:40,icon:"Sunrise"},{id:"b-div",kind:"badge",price:70,icon:"Gem"},{id:"b-escape",kind:"badge",price:150,icon:"Rocket"}];
+const itemName=id=>c("store")[id][0];
+
+function monthStats(tx,mk){let inc=0,pas=0,exp=0,live=0;const byTag={Potreba:0,"Želja":0,[A]:0,Pasiva:0};const byCat={};
+  for(const x of tx){if(mkey(x.date)!==mk)continue;
+    if(x.type==="in"){inc+=x.amount;if(x.tag===A)pas+=x.amount}
+    else{exp+=x.amount;byTag[x.tag]=(byTag[x.tag]||0)+x.amount;byCat[x.cat]=(byCat[x.cat]||0)+x.amount;if(x.tag!==A)live+=x.amount}}
+  return{inc,pas,exp,live,byTag,byCat,escape:live>0?pas/live*100:(pas>0?100:0)}}
+const realEscape=s=>{const st=monthStats(s.tx.filter(x=>!x.demo),mkey(today()));return st.live>0?st.escape:0};
+
+const ACH=[
+ {id:"first",icon:"Footprints",xp:20,c:5,test:s=>s.tx.some(x=>!x.demo)},
+ {id:"streak7",icon:"Flame",xp:100,c:30,test:s=>s.streak>=7},
+ {id:"etf",icon:"Sprout",xp:50,c:15,test:s=>s.tx.some(x=>!x.demo&&x.cat==="Investicije (ETF, delnice)")},
+ {id:"half",icon:"Gauge",xp:100,c:30,test:s=>realEscape(s)>=50},
+ {id:"scholar",icon:"GraduationCap",xp:150,c:40,test:s=>["m1","m2","m3","m4"].every(k=>s.courses[k]?.passed)},
+ {id:"budget5",icon:"ShieldCheck",xp:80,c:20,test:s=>(s.budgetCount||0)>=5},
+ {id:"free",icon:"Trophy",xp:300,c:100,test:s=>realEscape(s)>=100},
+];
+
+function demoData(){const now=new Date();const tx=[];const N=c("demoNotes");
+  for(let m=5;m>=0;m--){const d=new Date(now.getFullYear(),now.getMonth()-m,1);const y=d.getFullYear(),mo=d.getMonth();
+    const last=new Date(y,mo+1,0).getDate();const maxDay=m===0?now.getDate():last;const g=6-m;
+    const add=(type,cat,amount,tag,day,note)=>tx.push({id:uid(),type,cat,amount:Math.round(amount*100)/100,tag,date:ds(new Date(y,mo,Math.min(day,maxDay))),note,demo:true});
+    add("in","Študentsko delo / plača",620+g*15,"Aktivni",5,N[0]);add("in","Dividende",8+g*4,A,15,N[1]);add("in","Stranski posel",30+g*22,A,20,N[2]);add("in","Obresti",2+g*0.6,A,28,N[3]);
+    add("out","Stanovanje & položnice",240,"Potreba",2,N[4]);add("out","Hrana",130+(m%2)*15,"Potreba",6,N[5]);add("out","Hitra hrana & kava",m===0?46:38+(m%3)*9,"Želja",9,N[6]);add("out","Prevoz",32,"Potreba",3,N[7]);
+    add("out","Naročnine",m===0?31.97:24.97,"Pasiva",12,N[8]);add("out","Zabava & izhodi",55+(m%2)*25,"Želja",17,N[9]);add("out","Obroki & krediti",29,"Pasiva",20,N[10]);add("out","Investicije (ETF, delnice)",80+g*10,A,16,N[11]);
+    if(m%2===0)add("out","Oblačila",45,"Želja",22,N[12]);}
+  const limits=[{id:uid(),cat:"Hitra hrana & kava",max:50,demo:true},{id:uid(),cat:"Naročnine",max:30,demo:true},{id:uid(),cat:"Zabava & izhodi",max:70,demo:true}];
+  const bills=[{id:uid(),name:N[13],amount:240,day:1,cat:"Stanovanje & položnice",paid:mkey(today()),demo:true},{id:uid(),name:N[14],amount:6.99,day:12,cat:"Naročnine",paid:null,demo:true},{id:uid(),name:N[15],amount:29,day:20,cat:"Obroki & krediti",paid:null,demo:true},{id:uid(),name:N[16],amount:9.99,day:6,cat:"Naročnine",paid:null,demo:true}];
+  return{tx,limits,bills}}
+
+const DEF={lang:"sl",xp:0,coins:0,tx:[],limits:[],bills:[],recurring:[],quiz:null,profile:null,courses:{},owned:[],ach:[],theme:"smaragd",badge:null,waitlist:null,demo:false,streak:0,lastLog:null,lastBudget:null,budgetCount:0};
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem(OLD_KEY)||"null");return s?{...DEF,...s}:DEF}catch(e){return DEF}}
+
+/* ---------- small UI ---------- */
+const Btn=({v="pri",className="",children,...p})=>{const base="inline-flex items-center justify-center gap-2 rounded-xl font-semibold min-h-[44px] px-4 transition active:scale-[.98] disabled:opacity-40 disabled:pointer-events-none";
+  const vs={pri:"bg-acc text-ink-950 hover:brightness-110 shadow-[0_8px_30px_-8px_rgb(var(--acc)/.7)]",gold:"bg-gold text-ink-950 hover:brightness-110",ghost:"bg-white/5 hover:bg-white/10 border border-white/10 text-slate-100",dang:"bg-rose-500/15 text-rose-300 hover:bg-rose-500/25 border border-rose-500/30"};
+  return <button className={`${base} ${vs[v]} ${className}`} {...p}>{children}</button>};
+const Card=({className="",children})=><section className={`glass p-5 sm:p-6 ${className}`}>{children}</section>;
+const H2=({icon,children,right})=><div className="flex items-center justify-between gap-3 mb-4"><h2 className="text-lg font-bold flex items-center gap-2 text-white">{icon&&<Ic n={icon} className="w-5 h-5 text-acc"/>}{children}</h2>{right}</div>;
+const Coin=({n,className=""})=><span className={`inline-flex items-center gap-1 text-gold font-bold num ${className}`}><Ic n="Coins" className="w-4 h-4"/>{n}</span>;
+const Bar=({pct,color})=><div className="h-2 rounded-full bg-white/10 overflow-hidden"><div className="h-full rounded-full transition-all duration-700" style={{width:`${Math.min(100,Math.max(0,pct))}%`,background:color||"rgb(var(--acc))"}}/></div>;
+const Logo=({className="text-2xl"})=><span className={`font-extrabold tracking-tight text-white ${className}`}>ratescape<span className="text-acc">.</span></span>;
+
+/* ---------- App ---------- */
+const TABS=[{id:"domov",l:"nav_home",i:"Home"},{id:"nadzor",l:"nav_dash",s:"nav_dash_s",i:"LayoutDashboard"},{id:"sola",l:"nav_school",s:"nav_school_s",i:"GraduationCap"},{id:"trgovina",l:"nav_store",i:"ShoppingBag"},{id:"ratescape",l:"nav_game",i:"Gamepad2"}];
+
+function App(){
+  const [s,setS]=useState(load);
+  LANG=s.lang||"sl";
+  const [tab,setTab]=useState(()=>{const h=(location.hash||"").slice(1);return TABS.some(x=>x.id===h)?h:"domov"});
+  const [toasts,setToasts]=useState([]);
+  const [modal,setModal]=useState(null);
+  const lvlRef=useRef(levelOf(s.xp).i);
+  useEffect(()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}},[s]);
+  useEffect(()=>{document.documentElement.style.setProperty("--acc",THEMES[s.theme]||THEMES.smaragd)},[s.theme]);
+  useEffect(()=>{document.documentElement.lang=s.lang},[s.lang]);
+  useEffect(()=>{const f=()=>{const h=location.hash.slice(1);if(TABS.some(x=>x.id===h))setTab(h)};window.addEventListener("hashchange",f);return()=>window.removeEventListener("hashchange",f)},[]);
+  const toast=(msg,type="info",action)=>{const id=uid();setToasts(x=>[...x.slice(-3),{id,msg,type,action}]);setTimeout(()=>setToasts(x=>x.filter(y=>y.id!==id)),action?6500:4500)};
+  useEffect(()=>{const l=levelOf(s.xp);if(l.i>lvlRef.current)toast(t("level_up")(l.name),"level");lvlRef.current=l.i},[s.xp]);
+  // recurring entries: post this month's ones whose day has come
+  useEffect(()=>{const cur=mkey(today());const n=new Date();const d=n.getDate();const last=new Date(n.getFullYear(),n.getMonth()+1,0).getDate();
+    setS(p=>{const add=[];const rec=(p.recurring||[]).map(r=>{const day=Math.min(r.day,last);if(r.last!==cur&&day<=d){add.push({id:uid(),type:r.type,cat:r.cat,tag:r.tag,amount:r.amount,date:`${cur}-${pad(day)}`,note:r.note,rec:r.id});return{...r,last:cur}}return r});
+      return add.length?{...p,tx:[...add,...p.tx],recurring:rec}:p})},[]);
+  // achievements
+  useEffect(()=>{const got=ACH.filter(a=>!s.ach.includes(a.id)&&a.test(s));if(!got.length)return;
+    setS(p=>({...p,ach:[...p.ach,...got.map(a=>a.id)],xp:p.xp+got.reduce((x,a)=>x+a.xp,0),coins:p.coins+got.reduce((x,a)=>x+a.c,0)}));
+    got.forEach(a=>toast(t("ach_toast")(c("ach")[a.id][0],a.xp,a.c),"level"))},[s]);
+  const award=(xp,coins,msg)=>{setS(p=>({...p,xp:p.xp+xp,coins:p.coins+coins}));if(msg)toast(msg,"success")};
+  const go=x=>{setTab(x);try{location.hash=x}catch(e){}window.scrollTo({top:0,behavior:"smooth"})};
+  const ctx={s,setS,toast,award,go,setModal};
+  return <div className="min-h-screen pb-24 md:pb-0">
+    <Header {...ctx} tab={tab}/>
+    <main key={tab+s.lang} className="fade max-w-6xl mx-auto px-4 sm:px-6 pt-6">
+      {tab==="domov"&&<Home {...ctx}/>}
+      {tab==="nadzor"&&<Dashboard {...ctx}/>}
+      {tab==="sola"&&<School {...ctx}/>}
+      {tab==="trgovina"&&<Store {...ctx}/>}
+      {tab==="ratescape"&&<Game {...ctx} full/>}
+      {tab!=="ratescape"&&<div className="mt-10"><Game {...ctx}/></div>}
+      <Footer {...ctx}/>
+    </main>
+    <MobileNav tab={tab} go={go}/>
+    <Toasts toasts={toasts} close={id=>setToasts(x=>x.filter(y=>y.id!==id))}/>
+    {modal&&<Modal close={()=>setModal(null)}>{modal}</Modal>}
+  </div>;
+}
+
+function Header({s,setS,tab,go}){
+  const l=levelOf(s.xp);const pct=l.to?(s.xp-l.from)/(l.to-l.from)*100:100;
+  const badge=STORE.find(x=>x.id===s.badge);
+  const nextLang=()=>{const i=LANGS.findIndex(x=>x[0]===s.lang);setS(p=>({...p,lang:LANGS[(i+1)%LANGS.length][0]}))};
+  return <header className="sticky top-0 z-30 border-b border-white/10 bg-ink-950/75 backdrop-blur-xl">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center gap-3">
+      <button onClick={()=>go("domov")} className="shrink-0 flex items-baseline gap-1.5"><Logo/><span className="hidden lg:inline text-[11px] font-bold text-acc">academy</span></button>
+      <nav className="hidden md:flex items-center gap-1 ml-2">
+        {TABS.map(x=><button key={x.id} onClick={()=>go(x.id)} className={`px-3 h-10 rounded-lg text-sm font-semibold flex items-center gap-2 transition ${tab===x.id?"bg-white/10 text-white":"text-slate-400 hover:text-white"}`}><Ic n={x.i} className="w-4 h-4"/>{t(x.l)}{x.id==="ratescape"&&<span className="w-1.5 h-1.5 rounded-full bg-gold animate-pulse"/>}</button>)}
+      </nav>
+      <div className="ml-auto flex items-center gap-2 sm:gap-3">
+        {s.streak>0&&<span title={t("streak")} className="hidden sm:inline-flex items-center gap-1 text-orange-300 font-bold text-sm num"><Ic n="Flame" className="w-4 h-4"/>{s.streak}</span>}
+        <button onClick={nextLang} aria-label={t("lang")} className="h-10 px-2.5 rounded-full border border-white/10 hover:bg-white/10 text-xs font-bold flex items-center gap-1 text-slate-200"><Ic n="Globe" className="w-4 h-4"/>{(LANGS.find(x=>x[0]===s.lang)||LANGS[0])[1]}</button>
+        <button onClick={()=>go("trgovina")} className="glass !rounded-full px-3 h-10 flex items-center"><Coin n={s.coins}/></button>
+        <div className="hidden sm:block w-40">
+          <div className="flex items-center justify-between text-xs mb-1"><span className="font-semibold text-slate-200 truncate flex items-center gap-1">{badge&&<Ic n={badge.icon} className="w-3.5 h-3.5 text-gold"/>}{l.name}</span><span className="text-slate-400 num">{s.xp} XP</span></div>
+          <Bar pct={pct}/>
+        </div>
+        <span className="sm:hidden text-xs font-bold text-acc num">{s.xp} XP</span>
+      </div>
+    </div>
+  </header>;
+}
+
+function MobileNav({tab,go}){
+  return <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-ink-950/90 backdrop-blur-xl border-t border-white/10 grid grid-cols-5" style={{paddingBottom:"env(safe-area-inset-bottom)"}}>
+    {TABS.map(x=><button key={x.id} onClick={()=>go(x.id)} className={`flex flex-col items-center justify-center gap-1 h-16 text-[11px] font-semibold ${tab===x.id?"text-acc":"text-slate-400"}`}><Ic n={x.i} className="w-5 h-5"/>{t(x.s||x.l)}</button>)}
+  </nav>;
+}
+
+function Toasts({toasts,close}){
+  const st={success:["CheckCircle2","border-acc/40 text-acc"],warn:["AlertTriangle","border-gold/50 text-gold"],danger:["Siren","border-rose-500/50 text-rose-300"],info:["Info","border-sky-400/40 text-sky-300"],level:["Trophy","border-gold/60 text-gold"]};
+  return <div className="fixed z-50 bottom-20 md:bottom-6 right-4 left-4 sm:left-auto sm:w-96 flex flex-col gap-2" aria-live="polite">
+    {toasts.map(x=>{const [ic,cl]=st[x.type]||st.info;return <div key={x.id} className={`pop glass !rounded-2xl border ${cl} p-3 pl-4 flex items-start gap-3 shadow-2xl`}>
+      <Ic n={ic} className="w-5 h-5 mt-0.5 shrink-0"/><p className="text-sm text-slate-100 flex-1">{x.msg}</p>
+      {x.action&&<button onClick={()=>{x.action.fn();close(x.id)}} className="text-sm font-bold text-acc px-2 min-h-[32px]">{x.action.l}</button>}
+      <button onClick={()=>close(x.id)} aria-label={t("close")} className="text-slate-500 hover:text-white"><Ic n="X" className="w-4 h-4"/></button></div>})}
+  </div>;
+}
+
+function Modal({children,close}){
+  useEffect(()=>{const f=e=>{if(e.key==="Escape")close()};window.addEventListener("keydown",f);return()=>window.removeEventListener("keydown",f)},[]);
+  return <div className="fixed inset-0 z-40 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-3" onClick={close}>
+    <div className="pop glass !bg-ink-900 w-full max-w-2xl max-h-[88vh] overflow-auto p-5 sm:p-7 relative" onClick={e=>e.stopPropagation()}>
+      <button onClick={close} aria-label={t("close")} className="absolute top-3 right-3 w-10 h-10 rounded-full hover:bg-white/10 flex items-center justify-center"><Ic n="X"/></button>
+      {children}</div></div>;
+}
+
+/* ---------- HOME ---------- */
+function Home(ctx){
+  const {go}=ctx;
+  return <div className="space-y-12">
+    <section className="grid lg:grid-cols-[1.05fr_1fr] gap-8 lg:gap-12 items-center pt-2 lg:pt-8">
+      <div>
+        <span className="inline-flex items-center gap-2 text-xs font-semibold text-acc bg-acc/10 border border-acc/30 rounded-full px-3 py-1.5 mb-5"><Ic n="Sparkles" className="w-3.5 h-3.5"/>{t("hero_pill")}</span>
+        <h1 className="text-[34px] sm:text-5xl font-extrabold leading-[1.05] text-white" style={{textWrap:"balance"}}>{t("hero_h1")}</h1>
+        <p className="mt-5 text-slate-300 text-[17px] leading-relaxed max-w-xl">{t("hero_p")}</p>
+        <div className="mt-7 flex flex-wrap gap-3">
+          <Btn onClick={()=>document.getElementById("kviz")?.scrollIntoView({behavior:"smooth",block:"center"})} className="h-12 px-6 text-base"><Ic n="Zap" className="w-5 h-5"/>{t("cta_quiz")}</Btn>
+          <Btn v="ghost" onClick={()=>go("nadzor")} className="h-12 px-5">{t("cta_dash")}<Ic n="ArrowRight" className="w-4 h-4"/></Btn>
+        </div>
+        <div className="mt-8 grid grid-cols-3 gap-3 max-w-md">{t("stats").map(([a,b])=><div key={b}><div className="text-2xl font-extrabold text-white num">{a}</div><div className="text-xs text-slate-400 leading-snug">{b}</div></div>)}</div>
+      </div>
+      <HookQuiz {...ctx}/>
+    </section>
+    <section className="grid sm:grid-cols-3 gap-4">
+      {t("feats").map(([id,ic,ti,x])=><button key={id} onClick={()=>go(id)} className="glass p-5 text-left hover:border-acc/40 transition group">
+          <div className="w-11 h-11 rounded-xl bg-acc/15 text-acc flex items-center justify-center mb-4"><Ic n={ic}/></div>
+          <h3 className="font-bold text-white text-lg flex items-center gap-2">{ti}<Ic n="ArrowRight" className="w-4 h-4 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition"/></h3>
+          <p className="text-slate-400 text-sm mt-1.5 leading-relaxed">{x}</p></button>)}
+    </section>
+  </div>;
+}
+
+function HookQuiz({s,setS,award,go,toast}){
+  const [step,setStep]=useState(s.quiz?5:-1);const [ans,setAns]=useState([]);
+  const res=s.quiz;const H=c("hook");
+  const pick=i=>{const a=[...ans,i];setAns(a);
+    if(a.length<5){setStep(a.length);return}
+    const score=Math.round(a.reduce((x,y)=>x+y,0)/15*100);const pi=[0,1,2].reverse().find(k=>score>=C.personas.sl[k].min);
+    const r={score,persona:pi,years:Math.max(5,Math.round(38-score*0.28)),date:today()};
+    const first=!s.quiz;setS(x=>({...x,quiz:r}));setStep(5);
+    if(first)award(50,30+Math.round(score/10),t("quiz_bonus")(30+Math.round(score/10)))};
+  return <div id="kviz" className="glass p-5 sm:p-7 relative overflow-hidden min-h-[440px] flex flex-col">
+    <div className="absolute -right-16 -top-16 w-56 h-56 rounded-full bg-acc/20 blur-3xl pointer-events-none"/>
+    {step===-1&&<div className="flex-1 flex flex-col">
+      <span className="text-xs font-semibold text-gold flex items-center gap-1.5"><Ic n="Timer" className="w-4 h-4"/>{t("quiz_meta")}</span>
+      <h2 className="text-2xl sm:text-3xl font-extrabold text-white mt-3 leading-tight">{t("quiz_title")}</h2>
+      <p className="text-slate-300 mt-2">{t("quiz_sub")}</p>
+      <div className="my-6 flex-1 flex items-center justify-center"><MiniMeter/></div>
+      <Btn onClick={()=>setStep(0)} className="w-full h-12 text-base">{t("quiz_start")}<Ic n="ArrowRight" className="w-5 h-5"/></Btn>
+    </div>}
+    {step>=0&&step<5&&<div key={step} className="fade flex-1 flex flex-col">
+      <div className="flex items-center justify-between text-xs text-slate-400 mb-2"><span>{t("quiz_q")(step+1)}</span><button onClick={()=>{setStep(-1);setAns([])}} className="hover:text-white min-h-[32px]">{t("cancel")}</button></div>
+      <Bar pct={step/5*100}/>
+      <h3 className="text-xl font-bold text-white mt-5 mb-4 leading-snug">{H[step].q}</h3>
+      <div className="grid gap-2.5">{H[step].o.map((o,i)=><button key={i} onClick={()=>pick(i)} className="text-left rounded-xl border border-white/10 bg-white/[.03] hover:bg-acc/10 hover:border-acc/50 px-4 py-3 min-h-[52px] text-slate-100 transition flex items-center gap-3"><span className="w-7 h-7 rounded-lg bg-white/10 text-xs font-bold flex items-center justify-center shrink-0">{"ABCD"[i]}</span>{o}</button>)}</div>
+    </div>}
+    {step===5&&res&&<QuizResult res={res} restart={()=>{setAns([]);setStep(0)}} go={go} hasProfile={!!s.profile} onboard={()=>setStep(6)}/>}
+    {step===6&&<Onboard s={s} setS={setS} award={award} go={go} toast={toast} back={()=>setStep(5)}/>}
+  </div>;
+}
+
+function MiniMeter(){
+  const r=70,CC=2*Math.PI*r;
+  return <svg viewBox="0 0 180 180" className="w-44 h-44"><defs><linearGradient id="mg" x1="0" x2="1"><stop offset="0" style={{stopColor:"rgb(var(--acc))"}}/><stop offset="1" stopColor="#F59E0B"/></linearGradient></defs>
+    <circle cx="90" cy="90" r={r} fill="none" stroke="rgba(255,255,255,.08)" strokeWidth="14"/>
+    <circle cx="90" cy="90" r={r} fill="none" stroke="url(#mg)" strokeWidth="14" strokeLinecap="round" strokeDasharray={`${CC*.62} ${CC}`} transform="rotate(-90 90 90)"/>
+    <text x="90" y="88" textAnchor="middle" fill="#fff" fontSize="34" fontWeight="800">?</text>
+    <text x="90" y="112" textAnchor="middle" fill="#94A3B8" fontSize="11">{t("fs_your")}</text></svg>;
+}
+
+function QuizResult({res,restart,go,hasProfile,onboard}){
+  const P=c("personas");const p=P[typeof res.persona==="number"?res.persona:Math.max(0,C.personas.sl.findIndex(x=>x.name===res.persona))]||P[0];const r=60,CC=2*Math.PI*r;
+  return <div className="pop flex-1 flex flex-col">
+    <span className="text-xs font-semibold text-acc">{t("your_result")}</span>
+    <div className="flex items-center gap-5 mt-3">
+      <svg viewBox="0 0 150 150" className="w-32 h-32 shrink-0"><circle cx="75" cy="75" r={r} fill="none" stroke="rgba(255,255,255,.08)" strokeWidth="12"/><circle cx="75" cy="75" r={r} fill="none" style={{stroke:"rgb(var(--acc))"}} strokeWidth="12" strokeLinecap="round" strokeDasharray={`${CC*res.score/100} ${CC}`} transform="rotate(-90 75 75)"/><text x="75" y="80" textAnchor="middle" fill="#fff" fontSize="32" fontWeight="800">{res.score}</text><text x="75" y="100" textAnchor="middle" fill="#94A3B8" fontSize="10">Freedom Score</text></svg>
+      <div><div className="w-10 h-10 rounded-xl bg-gold/15 text-gold flex items-center justify-center mb-2"><Ic n={p.icon}/></div><h3 className="text-2xl font-extrabold text-white leading-tight">{p.name}</h3></div>
+    </div>
+    <p className="text-slate-300 mt-4 text-[15px] leading-relaxed">{p.text}</p>
+    <div className="mt-4 rounded-xl bg-white/5 border border-white/10 p-3 flex items-center gap-3"><Ic n="Hourglass" className="w-5 h-5 text-gold shrink-0"/><p className="text-sm text-slate-300">{t("escape_est")(res.years)}</p></div>
+    <div className="mt-auto pt-5 flex flex-wrap gap-2">
+      {hasProfile?<Btn onClick={()=>go("nadzor")} className="flex-1">{t("to_dash")}<Ic n="ArrowRight" className="w-4 h-4"/></Btn>:<Btn onClick={onboard} className="flex-1">{t("set_base")}<Ic n="ArrowRight" className="w-4 h-4"/></Btn>}
+      <Btn v="ghost" onClick={restart}><Ic n="RotateCcw" className="w-4 h-4"/>{t("retry")}</Btn></div>
+  </div>;
+}
+
+function Onboard({s,setS,award,go,back}){
+  const p0=s.profile||{};const [f,setF]=useState({inc:p0.inc??"",exp:p0.exp??"",pas:p0.pas??""});const [err,setErr]=useState("");
+  const exp=parseNum(f.exp)||0,pas=parseNum(f.pas)||0;const pct=exp>0?Math.round(pas/exp*100):0;
+  const save=e=>{e.preventDefault();if(!(exp>0)){setErr(t("ob_err"));return}
+    const first=!s.profile;setS(p=>({...p,profile:{inc:parseNum(f.inc)||0,exp,pas}}));if(first)award(20,0,t("ob_toast"));go("nadzor")};
+  const fld=(k,label)=><div><label htmlFor={"ob-"+k} className="text-xs text-slate-400 font-semibold">{label}</label><div className="relative mt-1"><input id={"ob-"+k} inputMode="decimal" className="fld pr-9 num" value={f[k]} onChange={e=>setF({...f,[k]:e.target.value})} placeholder="0"/><span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500">€</span></div></div>;
+  return <form onSubmit={save} className="pop flex-1 flex flex-col">
+    <button type="button" onClick={back} className="text-xs text-slate-400 hover:text-white self-start flex items-center gap-1 min-h-[32px]"><Ic n="ArrowLeft" className="w-3.5 h-3.5"/>{t("your_result")}</button>
+    <h3 className="text-2xl font-extrabold text-white mt-1">{t("ob_title")}</h3><p className="text-sm text-slate-400 mt-1">{t("ob_sub")}</p>
+    <div className="space-y-3 mt-4">{fld("inc",t("ob_inc"))}{fld("exp",t("ob_exp"))}{fld("pas",t("ob_pas"))}</div>
+    <div className="mt-4"><div className="flex justify-between text-sm mb-1.5"><span className="text-slate-300">{t("ob_preview")(pct)}</span></div><Bar pct={pct}/></div>
+    {err&&<p className="text-sm text-rose-300 mt-2">{err}</p>}
+    <Btn type="submit" className="w-full mt-auto h-12">{t("ob_save")}<Ic n="ArrowRight" className="w-4 h-4"/></Btn>
+  </form>;
+}
+
+/* ---------- DASHBOARD ---------- */
+function Dashboard(ctx){
+  const {s,setS,toast,award,setModal}=ctx;
+  const months=useMemo(()=>{const set=new Set(lastMonths(6));s.tx.forEach(x=>set.add(mkey(x.date)));return [...set].sort().reverse()},[s.tx]);
+  const cur=mkey(today());
+  const [month,setMonth]=useState(cur);
+  const st=useMemo(()=>monthStats(s.tx,month),[s.tx,month]);
+  const curSt=useMemo(()=>monthStats(s.tx,cur),[s.tx]);
+  const limitInfo=s.limits.map(l=>{const sp=curSt.byCat[l.cat]||0;return{...l,spent:sp,pct:l.max>0?sp/l.max*100:0}});
+  const useBase=month===cur&&st.live===0&&s.profile;
+  const mPas=useBase?s.profile.pas:st.pas,mLive=useBase?s.profile.exp:st.live,mPct=useBase?(mLive>0?mPas/mLive*100:0):st.escape;
+
+  const toggleDemo=()=>{
+    if(s.demo){setS(p=>({...p,demo:false,tx:p.tx.filter(x=>!x.demo),limits:p.limits.filter(l=>!l.demo),bills:p.bills.filter(b=>!b.demo)}));toast(t("demo_off"),"info")}
+    else{const d=demoData();setS(p=>({...p,demo:true,tx:[...p.tx,...d.tx],limits:[...p.limits,...d.limits.filter(l=>!p.limits.some(x=>x.cat===l.cat))],bills:[...p.bills,...d.bills]}));setMonth(cur);toast(t("demo_on"),"success")}};
+
+  const checkLimit=(x,before,mk)=>{if(x.type!=="out"||mk!==cur)return;const l=s.limits.find(y=>y.cat===x.cat);if(!l)return;const after=before+x.amount;const pb=before/l.max*100,pa=after/l.max*100;
+    if(pa>=100&&pb<100)toast(t("alarm_over")(catL(l.cat),eur(after),eur(l.max)),"danger");else if(pa>=80&&pb<80)toast(t("alarm_near")(Math.round(pa),catL(l.cat)),"warn")};
+  const addTx=(x,repeat)=>{
+    const mk=mkey(x.date);const before=monthStats(s.tx,mk).byCat[x.cat]||0;
+    const td=today();let bonus=0,streak=s.streak;
+    if(s.lastLog!==td){const y=new Date();y.setDate(y.getDate()-1);streak=s.lastLog===ds(y)?s.streak+1:1;bonus=5}
+    let rec=null;if(repeat){rec={id:uid(),type:x.type,cat:x.cat,tag:x.tag,amount:x.amount,note:x.note,day:+x.date.slice(8),last:mk};x={...x,rec:rec.id}}
+    setS(p=>({...p,tx:[x,...p.tx],recurring:rec?[...(p.recurring||[]),rec]:p.recurring,xp:p.xp+10,coins:p.coins+2+bonus,lastLog:td,streak}));
+    toast(bonus?t("saved_bonus")(2+bonus,streak):t("saved"),"success");checkLimit(x,before,mk);setMonth(mk)};
+  const saveEdit=x=>{const old=s.tx.find(y=>y.id===x.id);const mk=mkey(x.date);const before=(monthStats(s.tx.filter(y=>y.id!==x.id),mk).byCat[x.cat]||0);
+    setS(p=>({...p,tx:p.tx.map(y=>y.id===x.id?{...old,...x}:y)}));setModal(null);toast(t("saved_edit"),"success");checkLimit(x,before,mk)};
+  const openEdit=x=>setModal(<div><h2 className="text-2xl font-extrabold text-white mb-4 pr-10">{t("edit_title")}</h2><TxForm initial={x} onAdd={saveEdit} edit/></div>);
+  const delTx=id=>{const x=s.tx.find(y=>y.id===id);setS(p=>({...p,tx:p.tx.filter(y=>y.id!==id)}));toast(t("deleted")(catL(x.cat),eur(x.amount)),"info",{l:t("undo"),fn:()=>setS(p=>({...p,tx:[x,...p.tx]}))})};
+
+  const budgetOk=s.limits.length>0&&limitInfo.every(l=>l.pct<100);
+  const claimBudget=()=>{setS(p=>({...p,lastBudget:today(),budgetCount:(p.budgetCount||0)+1}));award(20,15,t("budget_toast"))};
+
+  const meterCard=<Card className="flex flex-col items-center text-center">
+    <H2 icon="Gauge">{t("meter")}</H2>
+    <EscapeMeter pct={mPct}/>
+    <p className="text-sm text-slate-400 mt-3 max-w-xs">{t("meter_txt")(eur(mPas),eur(mLive))}</p>
+    <p className="text-xs text-slate-500 mt-2">{useBase?t("meter_base"):t("meter_note")}</p>
+  </Card>;
+
+  if(!s.tx.length&&!s.limits.length&&!s.bills.length) return <div className="space-y-6">
+    <DashHead s={s} toggleDemo={toggleDemo}/>
+    <div className={`grid gap-6 ${s.profile?"lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]":""}`}>
+      {s.profile&&meterCard}
+      <Card className="text-center py-12"><div className="w-14 h-14 mx-auto rounded-2xl bg-acc/15 text-acc flex items-center justify-center mb-4"><Ic n="Wallet" className="w-7 h-7"/></div>
+        <h2 className="text-2xl font-extrabold text-white">{t("empty_t")}</h2>
+        <p className="text-slate-400 mt-2 max-w-md mx-auto">{t("empty_x")}</p>
+        <div className="mt-6 flex flex-wrap gap-3 justify-center"><Btn onClick={toggleDemo}><Ic n="Database" className="w-4 h-4"/>{t("load_demo")}</Btn></div></Card>
+    </div>
+    <Card><H2 icon="PlusCircle">{t("first_entry")}</H2><TxForm onAdd={addTx}/></Card>
+  </div>;
+
+  return <div className="space-y-6">
+    <DashHead s={s} toggleDemo={toggleDemo}/>
+    <div className="scroll-x flex gap-2 -mx-1 px-1">{months.map(k=><button key={k} onClick={()=>setMonth(k)} className={`shrink-0 px-4 h-10 rounded-full text-sm font-semibold border transition ${k===month?"bg-acc text-ink-950 border-acc":"border-white/10 text-slate-300 hover:bg-white/5"}`}>{mLabel(k)}</button>)}</div>
+
+    <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] gap-6">
+      {meterCard}
+      <div className="grid gap-6">
+        <div className="grid grid-cols-2 gap-3">
+          {[[t("st_inc"),st.inc,"ArrowDownLeft","text-acc",0],[t("st_exp"),st.exp,"ArrowUpRight","text-rose-300",0],[t("st_pas"),st.pas,"Sprout","text-acc",0],[t("st_flow"),st.inc-st.exp,"Activity",st.inc-st.exp>=0?"text-acc":"text-rose-300",1]].map(([l,v,ic,cl,col])=>
+            <div key={l} className="glass !rounded-2xl p-4"><div className="flex items-center gap-2 text-xs text-slate-400"><Ic n={ic} className={`w-4 h-4 ${cl}`}/>{l}</div><div className={`text-[clamp(20px,4vw,28px)] font-extrabold mt-1 num ${col?cl:"text-white"}`}>{eur0(v)}</div></div>)}
+        </div>
+        <Alerts st={st} limits={limitInfo} bills={s.bills} isCur={month===cur} budgetOk={budgetOk} claimed={s.lastBudget===today()} claim={claimBudget}/>
+      </div>
+    </div>
+
+    <div className="grid lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-6">
+      <Card><H2 icon="BarChart3" right={<div className="flex gap-3 text-xs text-slate-400"><span className="flex items-center gap-1.5"><i className="w-2.5 h-2.5 rounded-sm bg-acc"/>{t("st_inc")}</span><span className="flex items-center gap-1.5"><i className="w-2.5 h-2.5 rounded-sm bg-rose-400"/>{t("st_exp")}</span></div>}>{t("cf_title")}</H2><Cashflow tx={s.tx}/></Card>
+      <Card><H2 icon="PieChart">{t("alloc")}</H2><Allocation st={st}/></Card>
+    </div>
+
+    <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] gap-6">
+      <Card><H2 icon="PlusCircle">{t("new_entry")}</H2><TxForm onAdd={addTx}/></Card>
+      <Card><H2 icon="ReceiptText" right={<span className="text-xs text-slate-400">{mLabel(month)}</span>}>{t("tx_title")}</H2><TxList tx={s.tx.filter(x=>mkey(x.date)===month)} del={delTx} edit={openEdit}/></Card>
+    </div>
+
+    <div className="grid lg:grid-cols-2 gap-6">
+      <Card><H2 icon="BellRing">{t("lim_title")}</H2><Limits ctx={ctx} info={limitInfo}/></Card>
+      <Card><H2 icon="CalendarClock">{t("bills_title")}</H2><Bills ctx={ctx}/><Recurring ctx={ctx}/></Card>
+    </div>
+  </div>;
+}
+
+function DashHead({s,toggleDemo}){
+  return <div className="flex flex-wrap items-end justify-between gap-4">
+    <div><h1 className="text-3xl sm:text-4xl font-extrabold text-white leading-tight">{t("dash_title")}</h1><p className="text-slate-400 mt-1">{t("dash_sub")}</p></div>
+    <button onClick={toggleDemo} role="switch" aria-checked={s.demo} className="glass !rounded-full pl-4 pr-2 h-12 flex items-center gap-3 text-sm font-semibold">
+      <Ic n="Database" className="w-4 h-4 text-gold"/>{t("demo")}
+      <span className={`w-12 h-7 rounded-full p-1 transition ${s.demo?"bg-acc":"bg-white/15"}`}><span className={`block w-5 h-5 rounded-full bg-white transition ${s.demo?"translate-x-5":""}`}/></span></button>
+  </div>;
+}
+
+function EscapeMeter({pct}){
+  const r=84,CC=2*Math.PI*r,p=Math.min(pct,100);const done=pct>=100;
+  return <div className="relative w-56 h-56 sm:w-64 sm:h-64">
+    <svg viewBox="0 0 200 200" className="w-full h-full"><defs><linearGradient id="eg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style={{stopColor:"rgb(var(--acc))"}}/><stop offset="1" stopColor="#F59E0B"/></linearGradient></defs>
+      <circle cx="100" cy="100" r={r} fill="none" stroke="rgba(255,255,255,.07)" strokeWidth="16"/>
+      {[0,25,50,75].map(k=><line key={k} x1="100" y1="6" x2="100" y2="12" stroke="rgba(255,255,255,.25)" strokeWidth="2" transform={`rotate(${k*3.6} 100 100)`}/>)}
+      <circle cx="100" cy="100" r={r} fill="none" stroke="url(#eg)" strokeWidth="16" strokeLinecap="round" strokeDasharray={`${CC*p/100} ${CC}`} transform="rotate(-90 100 100)" style={{transition:"stroke-dasharray 1s ease",filter:"drop-shadow(0 0 10px rgb(var(--acc)/.5))"}}/></svg>
+    <div className="absolute inset-0 flex flex-col items-center justify-center">
+      <span className="text-5xl font-extrabold text-white num">{Math.round(pct)}<span className="text-2xl text-slate-400">%</span></span>
+      <span className={`text-sm font-semibold mt-1 ${done?"text-gold":"text-slate-400"}`}>{done?t("meter_done"):t("meter_prog")}</span></div>
+  </div>;
+}
+
+function Alerts({st,limits,bills,isCur,budgetOk,claimed,claim}){
+  const items=[];
+  if(isCur){limits.forEach(l=>{if(l.pct>=100)items.push({t:"danger",x:t("a_lim_over")(catL(l.cat),eur(l.spent),eur(l.max))});else if(l.pct>=80)items.push({t:"warn",x:t("a_lim_near")(catL(l.cat),Math.round(l.pct),eur(l.spent),eur(l.max))})});
+    bills.forEach(b=>{const d=dueIn(b);if(d<=5)items.push(d<0?{t:"danger",x:t("a_bill_over")(b.name,eur(b.amount),-d)}:{t:"info",x:t("a_bill_due")(b.name,eur(b.amount),d)})})}
+  if(st.inc>0){const w=st.byTag["Želja"]/st.inc*100;
+    if(w>=15)items.push({t:"warn",x:t("a_wish")(Math.round(w),eur0(Math.max(20,Math.round(st.byTag["Želja"]*.2/5)*5)))});
+    const inv=st.byTag[A]/st.inc*100;items.push(inv>=20?{t:"ok",x:t("a_inv_ok")(Math.round(inv))}:{t:"info",x:t("a_inv_low")(Math.round(inv))})}
+  if(st.byTag.Pasiva>0)items.push({t:"info",x:t("a_liab")(eur(st.byTag.Pasiva),eur0(st.byTag.Pasiva*12))});
+  if(st.live>0)items.push(st.pas>=st.live?{t:"ok",x:t("a_free")}:{t:"info",x:t("a_gap")(eur(st.live-st.pas))});
+  const sty={danger:["Siren","bg-rose-500/10 border-rose-500/30 text-rose-300"],warn:["AlertTriangle","bg-gold/10 border-gold/30 text-gold"],info:["Lightbulb","bg-sky-400/5 border-sky-400/20 text-sky-300"],ok:["CheckCircle2","bg-acc/10 border-acc/30 text-acc"]};
+  return <Card className="!p-5"><H2 icon="Sparkles">{t("insights")}</H2>
+    <div className="space-y-2">{items.length?items.map((a,i)=>{const [ic,cl]=sty[a.t];return <div key={i} className={`rounded-xl border px-3 py-2.5 flex gap-2.5 items-start ${cl}`}><Ic n={ic} className="w-4 h-4 mt-0.5 shrink-0"/><p className="text-sm text-slate-100">{a.x}</p></div>}):<p className="text-sm text-slate-400">{t("insights_empty")}</p>}</div>
+    {isCur&&limits.length>0&&<div className="mt-4 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+      <p className="text-sm text-slate-300">{t("budget_ch")}</p>
+      <Btn v="gold" disabled={!budgetOk||claimed} onClick={claim} className="min-h-[40px] text-sm">{claimed?t("claimed"):budgetOk?<>{t("claim")} <Ic n="Coins" className="w-4 h-4"/>15</>:t("over")}</Btn></div>}
+  </Card>;
+}
+
+function Cashflow({tx}){
+  const data=lastMonths(6).map(k=>{const st=monthStats(tx,k);return{k,inc:st.inc,exp:st.exp}});const max=Math.max(1,...data.flatMap(d=>[d.inc,d.exp]));
+  return <div className="flex gap-2 sm:gap-4">{data.map(d=><div key={d.k} className="flex-1 flex flex-col items-center">
+      <div className="h-44 w-full flex items-end justify-center gap-1 sm:gap-1.5 border-b border-white/10">
+        <div title={`${t("st_inc")}: ${eur(d.inc)}`} className="w-[38%] max-w-[22px] rounded-t-md bg-acc transition-all duration-700" style={{height:`${d.inc/max*100}%`}}/>
+        <div title={`${t("st_exp")}: ${eur(d.exp)}`} className="w-[38%] max-w-[22px] rounded-t-md bg-rose-400/90 transition-all duration-700" style={{height:`${d.exp/max*100}%`}}/></div>
+      <span className="text-xs text-slate-400 mt-2">{t("months")[+d.k.slice(5)-1]}</span>
+      <span className={`text-[11px] font-semibold num hidden sm:block ${d.inc-d.exp>=0?"text-acc":"text-rose-300"}`}>{d.inc-d.exp>=0?"+":""}{eur0(d.inc-d.exp)}</span></div>)}</div>;
+}
+
+function Allocation({st}){
+  const parts=TAGS.map(x=>({t:x,v:st.byTag[x]||0}));const total=parts.reduce((a,p)=>a+p.v,0);const CC=2*Math.PI*46;let off=0;
+  const aVs=st.byTag[A]||0,lVs=st.byTag.Pasiva||0;
+  return <div className="flex flex-col sm:flex-row lg:flex-col xl:flex-row items-center gap-6">
+    <div className="relative w-40 h-40 shrink-0">
+      <svg viewBox="0 0 120 120" className="w-full h-full -rotate-90"><circle cx="60" cy="60" r="46" fill="none" stroke="rgba(255,255,255,.07)" strokeWidth="16"/>
+        {total>0&&parts.map(p=>{const len=p.v/total*CC;const el=<circle key={p.t} cx="60" cy="60" r="46" fill="none" style={{stroke:TAG_COL[p.t]}} strokeWidth="16" strokeDasharray={`${len} ${CC-len}`} strokeDashoffset={-off}/>;off+=len;return el})}</svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center"><span className="text-xs text-slate-400">{t("alloc_exp")}</span><span className="font-extrabold text-white num">{eur0(total)}</span></div></div>
+    <div className="w-full space-y-2.5">
+      {parts.map(p=><div key={p.t} className="flex items-center gap-2 text-sm"><i className="w-3 h-3 rounded-sm shrink-0" style={{background:TAG_COL[p.t]}}/><span className="text-slate-300 flex-1">{tagL(p.t)}</span><span className="text-white font-semibold num">{eur0(p.v)}</span><span className="text-slate-500 w-10 text-right num">{total?Math.round(p.v/total*100):0}%</span></div>)}
+      <div className="pt-3 mt-1 border-t border-white/10 text-sm text-slate-300">{t("ratio")} <b className="text-white num">{lVs>0?(aVs/lVs).toFixed(1):aVs>0?"∞":"0"} : 1</b></div>
+    </div>
+  </div>;
+}
+
+function TxForm({onAdd,initial,edit}){
+  const init=ty=>{const cc=ty==="in"?CAT_IN[0]:CAT_OUT[0];return{type:ty,cat:cc[0],tag:cc[1],amount:"",date:today(),note:""}};
+  const [f,setF]=useState(()=>initial?{...initial,amount:String(initial.amount).replace(".",LANG==="sl"?",":".")}:init("out"));const [err,setErr]=useState("");const [rep,setRep]=useState(false);
+  const cats=f.type==="in"?CAT_IN:CAT_OUT;const tags=f.type==="in"?TAG_IN:TAGS;
+  const submit=e=>{e.preventDefault();const a=parseNum(f.amount);
+    if(!(a>0)){setErr(t("err_amt"));return}if(!f.date){setErr(t("err_date"));return}
+    setErr("");onAdd({id:initial?initial.id:uid(),type:f.type,cat:f.cat,tag:f.tag,amount:Math.round(a*100)/100,date:f.date,note:(f.note||"").trim()},rep);
+    if(!edit){setF(x=>({...x,amount:"",note:""}));setRep(false)}};
+  const pfx=edit?"e-":"";
+  return <form onSubmit={submit} className="space-y-3">
+    <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-white/5">{[["out",t("out"),"ArrowUpRight"],["in",t("in"),"ArrowDownLeft"]].map(([ty,l,ic])=>
+      <button type="button" key={ty} onClick={()=>setF({...init(ty),amount:f.amount,date:f.date,note:f.note})} className={`h-11 rounded-lg font-semibold flex items-center justify-center gap-2 transition ${f.type===ty?(ty==="in"?"bg-acc text-ink-950":"bg-rose-400 text-ink-950"):"text-slate-300"}`}><Ic n={ic} className="w-4 h-4"/>{l}</button>)}</div>
+    <div><label htmlFor={pfx+"amt"} className="text-xs text-slate-400 font-semibold">{t("amount")}</label>
+      <input id={pfx+"amt"} inputMode="decimal" className="fld mt-1 text-2xl font-bold num" placeholder="0,00" value={f.amount} onChange={e=>setF({...f,amount:e.target.value})}/>
+      <div className="flex gap-2 mt-2">{[5,10,20,50].map(v=><button type="button" key={v} onClick={()=>setF({...f,amount:String(v)})} className="flex-1 h-9 rounded-lg bg-white/5 hover:bg-white/10 text-sm font-semibold text-slate-300">{eur0(v)}</button>)}</div></div>
+    <div className="grid sm:grid-cols-2 gap-3">
+      <div><label htmlFor={pfx+"cat"} className="text-xs text-slate-400 font-semibold">{t("cat")}</label><select id={pfx+"cat"} className="fld mt-1" value={f.cat} onChange={e=>{const cc=cats.find(x=>x[0]===e.target.value);setF({...f,cat:cc[0],tag:cc[1]})}}>{cats.map(cc=><option key={cc[0]} value={cc[0]}>{catL(cc[0])}</option>)}</select></div>
+      <div><label htmlFor={pfx+"dt"} className="text-xs text-slate-400 font-semibold">{t("date")}</label><input id={pfx+"dt"} type="date" className="fld mt-1" value={f.date} onChange={e=>setF({...f,date:e.target.value})}/></div></div>
+    <div><span className="text-xs text-slate-400 font-semibold">{t("tag")}</span>
+      <div className="flex flex-wrap gap-2 mt-1">{tags.map(x=><button type="button" key={x} onClick={()=>setF({...f,tag:x})} className={`px-3 h-10 rounded-lg text-sm font-semibold border transition ${f.tag===x?"text-ink-950 border-transparent":"border-white/10 text-slate-300 hover:bg-white/5"}`} style={f.tag===x?{background:TAG_COL[x]}:null}>{tagL(x)}</button>)}</div>
+      {f.type==="in"&&<p className="text-xs text-slate-500 mt-1.5">{t("tag_hint")}</p>}</div>
+    <input className="fld" placeholder={t("note_ph")} value={f.note||""} onChange={e=>setF({...f,note:e.target.value})} maxLength={60}/>
+    {!edit&&<label className="flex items-center gap-3 text-sm text-slate-300 min-h-[40px] cursor-pointer"><input type="checkbox" checked={rep} onChange={e=>setRep(e.target.checked)}/><Ic n="Repeat" className="w-4 h-4 text-acc"/>{t("repeat")}</label>}
+    {err&&<p className="text-sm text-rose-300">{err}</p>}
+    <Btn type="submit" className="w-full h-12"><Ic n={edit?"Check":"Plus"} className="w-5 h-5"/>{edit?t("save_edit"):t("save_btn")}</Btn>
+  </form>;
+}
+
+function TxList({tx,del,edit}){
+  const [q,setQ]=useState("");const list=[...tx].filter(x=>!q||(catL(x.cat)+" "+x.note).toLowerCase().includes(q.toLowerCase())).sort((a,b)=>b.date.localeCompare(a.date));
+  return <div>
+    <input className="fld mb-3" placeholder={t("search_ph")} value={q} onChange={e=>setQ(e.target.value)}/>
+    {!list.length?<p className="text-slate-400 text-sm py-8 text-center">{t("no_tx")}</p>:
+    <ul className="divide-y divide-white/5 max-h-[420px] overflow-auto -mx-2">{list.map(x=><li key={x.id} className="flex items-center gap-2 px-2 py-2.5">
+      <span className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style={{background:`color-mix(in srgb, ${TAG_COL[x.tag]} 18%, transparent)`,color:TAG_COL[x.tag]}}><Ic n={x.type==="in"?"ArrowDownLeft":"ArrowUpRight"} className="w-4 h-4"/></span>
+      <button onClick={()=>edit(x)} className="flex-1 text-left min-h-[40px]"><div className="text-sm font-semibold text-white truncate">{catL(x.cat)}{x.demo&&<span className="ml-2 text-[10px] font-bold text-gold/80 bg-gold/10 rounded px-1.5 py-0.5 align-middle">demo</span>}{x.rec&&<span className="ml-2 text-[10px] font-bold text-acc bg-acc/10 rounded px-1.5 py-0.5 align-middle">{t("rec_badge")}</span>}</div><div className="text-xs text-slate-400 truncate">{fmtDate(x.date)} · {tagL(x.tag)}{x.note?` · ${x.note}`:""}</div></button>
+      <span className={`font-bold num text-sm ${x.type==="in"?"text-acc":"text-slate-100"}`}>{x.type==="in"?"+":"−"}{eur(x.amount)}</span>
+      <button onClick={()=>edit(x)} aria-label={t("edit")} className="w-9 h-9 rounded-lg text-slate-500 hover:text-white hover:bg-white/10 flex items-center justify-center"><Ic n="Pencil" className="w-4 h-4"/></button>
+      <button onClick={()=>del(x.id)} aria-label={t("del")} className="w-9 h-9 rounded-lg text-slate-500 hover:text-rose-300 hover:bg-rose-500/10 flex items-center justify-center"><Ic n="Trash2" className="w-4 h-4"/></button></li>)}</ul>}
+  </div>;
+}
+
+function dueIn(b){const n=new Date();const t0=new Date(n.getFullYear(),n.getMonth(),n.getDate());let d;
+  if(b.paid===mkey(today())){d=new Date(n.getFullYear(),n.getMonth()+1,Math.min(b.day,new Date(n.getFullYear(),n.getMonth()+2,0).getDate()))}
+  else{d=new Date(n.getFullYear(),n.getMonth(),Math.min(b.day,new Date(n.getFullYear(),n.getMonth()+1,0).getDate()))}
+  return Math.round((d-t0)/864e5)}
+
+function Limits({ctx,info}){
+  const {setS,toast}=ctx;const [f,setF]=useState({cat:CAT_OUT[1][0],max:""});
+  const add=e=>{e.preventDefault();const m=parseNum(f.max);if(!(m>0)){toast(t("lim_err"),"warn");return}
+    setS(p=>({...p,limits:[...p.limits.filter(l=>l.cat!==f.cat),{id:uid(),cat:f.cat,max:m}]}));setF({...f,max:""});toast(t("lim_set")(catL(f.cat),eur(m)),"success")};
+  return <div>
+    <form onSubmit={add} className="grid grid-cols-[minmax(0,1fr)_96px_auto] gap-2 mb-4">
+      <select aria-label={t("cat")} className="fld" value={f.cat} onChange={e=>setF({...f,cat:e.target.value})}>{CAT_OUT.map(cc=><option key={cc[0]} value={cc[0]}>{catL(cc[0])}</option>)}</select>
+      <input aria-label={t("limit_eur")} inputMode="decimal" className="fld" placeholder="€" value={f.max} onChange={e=>setF({...f,max:e.target.value})}/>
+      <Btn type="submit" aria-label={t("add_limit")} className="!px-3"><Ic n="Plus"/></Btn></form>
+    {!info.length?<p className="text-sm text-slate-400">{t("lim_empty")}</p>:
+    <ul className="space-y-4">{info.map(l=>{const cl=l.pct>=100?"#F43F5E":l.pct>=80?"#F59E0B":undefined;return <li key={l.id}>
+      <div className="flex items-center justify-between gap-2 text-sm mb-1.5"><span className="font-semibold text-white truncate">{catL(l.cat)}</span>
+        <span className="flex items-center gap-2"><span className="num text-slate-300">{eur(l.spent)} / {eur(l.max)}</span><button onClick={()=>setS(p=>({...p,limits:p.limits.filter(x=>x.id!==l.id)}))} aria-label={t("lim_rm")} className="text-slate-500 hover:text-rose-300 w-8 h-8 flex items-center justify-center"><Ic n="X" className="w-4 h-4"/></button></span></div>
+      <Bar pct={l.pct} color={cl}/>{l.pct>=80&&<p className="text-xs mt-1" style={{color:cl}}>{l.pct>=100?t("lim_over_s"):t("lim_near_s")} · {Math.round(l.pct)} %</p>}</li>})}</ul>}
+  </div>;
+}
+
+function Bills({ctx}){
+  const {s,setS,toast,award}=ctx;const [f,setF]=useState({name:"",amount:"",day:"1",cat:"Naročnine"});
+  const add=e=>{e.preventDefault();const a=parseNum(f.amount);const d=parseInt(f.day,10);
+    if(!f.name.trim()||!(a>0)||!(d>=1&&d<=31)){toast(t("bill_err"),"warn");return}
+    setS(p=>({...p,bills:[...p.bills,{id:uid(),name:f.name.trim(),amount:a,day:d,cat:f.cat,paid:null}]}));setF({name:"",amount:"",day:"1",cat:f.cat});toast(t("bill_added"),"success")};
+  const pay=b=>{const x={id:uid(),type:"out",cat:b.cat,tag:(CAT_OUT.find(cc=>cc[0]===b.cat)||[0,"Potreba"])[1],amount:b.amount,date:today(),note:b.name};
+    setS(p=>({...p,tx:[x,...p.tx],bills:p.bills.map(y=>y.id===b.id?{...y,paid:mkey(today())}:y)}));award(5,1,t("bill_paid")(b.name))};
+  const list=[...s.bills].sort((a,b)=>dueIn(a)-dueIn(b));
+  return <div>
+    <form onSubmit={add} className="grid grid-cols-2 sm:grid-cols-[minmax(0,1.4fr)_90px_70px_auto] gap-2 mb-4">
+      <input aria-label={t("bill_name")} className="fld col-span-2 sm:col-span-1" placeholder={t("bill_ph")} value={f.name} onChange={e=>setF({...f,name:e.target.value})}/>
+      <input aria-label={t("amount")} inputMode="decimal" className="fld" placeholder="€" value={f.amount} onChange={e=>setF({...f,amount:e.target.value})}/>
+      <input aria-label={t("bill_day")} type="number" min="1" max="31" className="fld" value={f.day} onChange={e=>setF({...f,day:e.target.value})}/>
+      <Btn type="submit" aria-label={t("bill_add")} className="!px-3 col-span-2 sm:col-span-1"><Ic n="Plus"/><span className="sm:hidden">{t("bill_add")}</span></Btn></form>
+    {!list.length?<p className="text-sm text-slate-400">{t("bills_empty")}</p>:
+    <ul className="space-y-2">{list.map(b=>{const d=dueIn(b);const paid=b.paid===mkey(today());return <li key={b.id} className="flex items-center gap-3 rounded-xl bg-white/[.03] border border-white/5 px-3 py-2.5">
+      <div className={`w-11 h-11 rounded-xl flex flex-col items-center justify-center shrink-0 ${paid?"bg-acc/15 text-acc":d<0?"bg-rose-500/15 text-rose-300":d<=5?"bg-gold/15 text-gold":"bg-white/5 text-slate-300"}`}><span className="text-[10px] leading-none">{t("day")}</span><b className="num leading-tight">{b.day}</b></div>
+      <div className="flex-1"><div className="text-sm font-semibold text-white truncate">{b.name}</div><div className="text-xs text-slate-400">{paid?t("paid_next")(d):d<0?t("overdue")(-d):d===0?t("due_today"):t("due_in")(d)}</div></div>
+      <span className="num font-bold text-sm">{eur(b.amount)}</span>
+      {!paid&&<button onClick={()=>pay(b)} className="h-9 px-3 rounded-lg bg-acc/15 text-acc text-xs font-bold hover:bg-acc/25">{t("paid")}</button>}
+      <button onClick={()=>setS(p=>({...p,bills:p.bills.filter(x=>x.id!==b.id)}))} aria-label={t("remove")} className="text-slate-500 hover:text-rose-300 w-8 h-8 flex items-center justify-center"><Ic n="X" className="w-4 h-4"/></button></li>})}</ul>}
+  </div>;
+}
+
+function Recurring({ctx}){
+  const {s,setS}=ctx;const rec=s.recurring||[];
+  return <div className="mt-6 pt-5 border-t border-white/10">
+    <h3 className="text-sm font-bold text-white flex items-center gap-2 mb-3"><Ic n="Repeat" className="w-4 h-4 text-acc"/>{t("rec_title")}</h3>
+    {!rec.length?<p className="text-sm text-slate-400">{t("rec_empty")}</p>:
+    <ul className="space-y-2">{rec.map(r=><li key={r.id} className="flex items-center gap-3 text-sm">
+      <span className="w-2 h-2 rounded-full shrink-0" style={{background:TAG_COL[r.tag]}}/>
+      <div className="flex-1"><div className="font-semibold text-white truncate">{catL(r.cat)}{r.note?` · ${r.note}`:""}</div><div className="text-xs text-slate-400">{t("rec_day")(r.day)}</div></div>
+      <span className={`num font-bold ${r.type==="in"?"text-acc":""}`}>{r.type==="in"?"+":"−"}{eur(r.amount)}</span>
+      <button onClick={()=>setS(p=>({...p,recurring:p.recurring.filter(x=>x.id!==r.id),tx:p.tx.map(x=>x.rec===r.id?{...x,rec:undefined}:x)}))} aria-label={t("remove")} className="text-slate-500 hover:text-rose-300 w-8 h-8 flex items-center justify-center"><Ic n="X" className="w-4 h-4"/></button></li>)}</ul>}
+  </div>;
+}
+
+/* ---------- SCHOOL ---------- */
+function School(ctx){
+  const {s}=ctx;const [open,setOpen]=useState(null);const CS=c("courses");
+  const passed=CS.filter(x=>s.courses[x.id]?.passed).length;
+  const goMod=id=>{setOpen(id);window.scrollTo({top:0})};
+  if(open)return <Module key={open} c={CS.find(x=>x.id===open)} ctx={ctx} back={()=>goMod(null)} openNext={goMod}/>;
+  return <div className="space-y-6">
+    <div className="flex flex-wrap items-end justify-between gap-4">
+      <div><h1 className="text-3xl sm:text-4xl font-extrabold text-white">{t("school_title")}</h1><p className="text-slate-400 mt-1 max-w-xl">{t("school_sub")}</p></div>
+      <div className="glass !rounded-2xl p-4 w-full sm:w-64"><div className="flex justify-between text-sm mb-2"><span className="text-slate-300 font-semibold">{t("progress")}</span><span className="num text-white font-bold">{passed} / 4</span></div><Bar pct={passed/4*100}/></div>
+    </div>
+    <div className="grid md:grid-cols-2 gap-4">{CS.map((m,i)=>{const p=s.courses[m.id]||{};return <button key={m.id} onClick={()=>goMod(m.id)} className="glass p-5 sm:p-6 text-left hover:border-acc/40 transition group flex flex-col">
+      <div className="flex items-start justify-between gap-3"><div className="w-12 h-12 rounded-2xl bg-acc/15 text-acc flex items-center justify-center"><Ic n={m.icon} className="w-6 h-6"/></div>
+        {p.passed?<span className="text-xs font-bold text-acc bg-acc/10 rounded-full px-2.5 py-1 flex items-center gap-1"><Ic n="CheckCircle2" className="w-3.5 h-3.5"/>{t("done_n")(p.best)}</span>:p.read?<span className="text-xs font-bold text-gold bg-gold/10 rounded-full px-2.5 py-1">{t("in_prog")}</span>:<span className="text-xs text-slate-400">{t("min")(m.min)}</span>}</div>
+      <div className="text-xs text-slate-500 font-semibold mt-4">{t("module")(i+1)}</div>
+      <h3 className="text-xl font-bold text-white mt-0.5">{m.title}</h3><p className="text-slate-400 text-sm mt-1.5 flex-1">{m.sub}</p>
+      <div className="mt-4 flex items-center justify-between text-sm"><span className="flex items-center gap-3"><span className="text-acc font-bold">+100 XP</span><Coin n="+40"/></span><span className="text-white font-semibold flex items-center gap-1 group-hover:gap-2 transition-all">{p.passed?t("again"):t("start")}<Ic n="ArrowRight" className="w-4 h-4"/></span></div>
+    </button>})}</div>
+    <p className="text-xs text-slate-500">{t("disclaimer")}</p>
+  </div>;
+}
+
+function Module({c:m,ctx,back,openNext}){
+  const {s,setS,award}=ctx;const [ans,setAns]=useState({});const [done,setDone]=useState(false);
+  useEffect(()=>{if(!s.courses[m.id]?.read){setS(p=>({...p,courses:{...p.courses,[m.id]:{...(p.courses[m.id]||{}),read:true}},xp:p.xp+10}))}},[]);
+  const score=m.quiz.reduce((a,q,i)=>a+(ans[i]===q.a?1:0),0);
+  const submit=()=>{setDone(true);const prev=s.courses[m.id]||{};const pass=score>=2;
+    setS(p=>({...p,courses:{...p.courses,[m.id]:{...(p.courses[m.id]||{}),read:true,passed:prev.passed||pass,best:Math.max(prev.best||0,score)}}}));
+    if(pass&&!prev.passed)award(100,40+(score===3?10:0),t("module_toast")(m.title,40+(score===3?10:0),score===3))};
+  const CS=c("courses");const idx=CS.findIndex(x=>x.id===m.id);const next=CS[idx+1];
+  return <div className="max-w-3xl mx-auto space-y-6">
+    <button onClick={back} className="text-sm text-slate-400 hover:text-white flex items-center gap-1 min-h-[44px]"><Ic n="ArrowLeft" className="w-4 h-4"/>{t("all_modules")}</button>
+    <div><div className="text-sm text-acc font-semibold">{t("reading")(idx+1,m.min)}</div><h1 className="text-3xl sm:text-4xl font-extrabold text-white mt-1 leading-tight">{m.title}</h1><p className="text-slate-400 mt-2 text-lg">{m.sub}</p></div>
+    <Card>{m.body.map((p,i)=><p key={i} className="text-slate-200 text-[17px] leading-relaxed mb-4 last:mb-0">{p}</p>)}</Card>
+    <Card><H2 icon="KeyRound">{t("takeaways")}</H2><ul className="space-y-3">{m.take.map((x,i)=><li key={i} className="flex gap-3 text-slate-200"><span className="w-6 h-6 rounded-full bg-acc/15 text-acc flex items-center justify-center shrink-0 mt-0.5"><Ic n="Check" className="w-3.5 h-3.5"/></span>{x}</li>)}</ul></Card>
+    <section className="rounded-[20px] p-5 sm:p-6 border border-gold/30 bg-gradient-to-br from-gold/10 to-transparent"><div className="flex items-center gap-2 text-gold text-sm font-bold"><Ic n="Users" className="w-4 h-4"/>{t("scenario")}</div><h3 className="text-xl font-bold text-white mt-2">{m.sc.t}</h3><p className="text-slate-200 mt-2 leading-relaxed">{m.sc.x}</p></section>
+    <Card><H2 icon="ListChecks" right={<span className="text-xs text-slate-400">{t("pass_req")}</span>}>{t("mini_quiz")}</H2>
+      <div className="space-y-6">{m.quiz.map((q,i)=><div key={i}><p className="font-semibold text-white mb-2.5">{i+1}. {q.q}</p>
+        <div className="grid gap-2">{q.o.map((o,j)=>{const sel=ans[i]===j;let cl="border-white/10 hover:bg-white/5";
+          if(done){if(j===q.a)cl="border-acc bg-acc/10 text-acc";else if(sel)cl="border-rose-500/60 bg-rose-500/10 text-rose-300";else cl="border-white/5 opacity-60"}else if(sel)cl="border-acc bg-acc/10";
+          return <button key={j} disabled={done} onClick={()=>setAns({...ans,[i]:j})} className={`text-left rounded-xl border px-4 py-2.5 min-h-[46px] text-sm transition ${cl}`}>{o}</button>})}</div>
+        {done&&<p className="text-sm text-slate-400 mt-2 flex gap-2"><Ic n="Info" className="w-4 h-4 shrink-0 mt-0.5"/>{q.e}</p>}</div>)}</div>
+      {!done?<Btn className="w-full mt-6 h-12" disabled={Object.keys(ans).length<3} onClick={submit}>{t("submit")}</Btn>:
+      <div className="mt-6 rounded-xl bg-white/5 p-4 flex flex-wrap items-center gap-3 justify-between"><div><div className="text-2xl font-extrabold text-white num">{score} / 3</div><div className="text-sm text-slate-400">{score>=2?t("passed"):t("not_passed")}</div></div>
+        <div className="flex gap-2"><Btn v="ghost" onClick={()=>{setAns({});setDone(false)}}><Ic n="RotateCcw" className="w-4 h-4"/>{t("retry_q")}</Btn><Btn onClick={()=>next?openNext(next.id):back()}>{next?t("next_module"):t("all_modules")}</Btn></div></div>}
+    </Card>
+  </div>;
+}
+
+/* ---------- STORE ---------- */
+function Store(ctx){
+  const {s,setS,toast,setModal}=ctx;const SN=c("store");const AN=c("ach");
+  const isTpl=id=>id.startsWith("tpl-");
+  const buy=it=>{if(s.owned.includes(it.id))return;if(s.coins<it.price){toast(t("need")(it.price-s.coins),"warn");return}
+    setS(p=>({...p,coins:p.coins-it.price,owned:[...p.owned,it.id],...(it.theme?{theme:it.theme}:{}),...(it.kind==="badge"?{badge:it.id}:{})}));toast(t("unlocked")(SN[it.id][0]),"success");
+    if(isTpl(it.id))setTimeout(()=>setModal(<TemplateView id={it.id} toast={toast}/>),300)};
+  const use=it=>{if(it.theme)setS(p=>({...p,theme:p.theme===it.theme?"smaragd":it.theme}));else if(it.kind==="badge")setS(p=>({...p,badge:p.badge===it.id?null:it.id}));else if(isTpl(it.id))setModal(<TemplateView id={it.id} toast={toast}/>);else document.getElementById("simulator")?.scrollIntoView({behavior:"smooth"})};
+  const active=it=>(it.theme&&s.theme===it.theme)||(it.kind==="badge"&&s.badge===it.id);
+  const label=it=>it.theme?(active(it)?t("active_theme"):t("use_theme")):it.kind==="badge"?(active(it)?t("on_profile"):t("show_profile")):isTpl(it.id)?<><Ic n="Eye" className="w-4 h-4"/>{t("open_tpl")}</>:<><Ic n="Unlock" className="w-4 h-4"/>{t("open_below")}</>;
+  return <div className="space-y-6">
+    <div className="flex flex-wrap items-end justify-between gap-4">
+      <div><h1 className="text-3xl sm:text-4xl font-extrabold text-white">{t("store_title")}</h1><p className="text-slate-400 mt-1">{t("store_sub")}</p></div>
+      <div className="glass !rounded-2xl px-5 py-3 flex items-center gap-3"><Ic n="Coins" className="w-8 h-8 text-gold"/><div><div className="text-xs text-slate-400">{t("balance")}</div><div className="text-2xl font-extrabold text-gold num">{s.coins}</div></div></div>
+    </div>
+    <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">{STORE.map(it=>{const own=s.owned.includes(it.id);const can=s.coins>=it.price;return <div key={it.id} className={`glass p-5 flex flex-col ${it.id==="calc"?"sm:col-span-2 lg:col-span-2":""}`}>
+      <div className="flex items-start justify-between"><div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${own?"bg-acc/15 text-acc":"bg-white/5 text-slate-300"}`}><Ic n={it.icon} className="w-6 h-6"/></div><span className="text-[11px] font-bold text-slate-400 bg-white/5 rounded-full px-2.5 py-1">{t("kinds")[it.kind]}</span></div>
+      <h3 className="font-bold text-white mt-4">{SN[it.id][0]}</h3><p className="text-sm text-slate-400 mt-1 flex-1">{SN[it.id][1]}</p>
+      <div className="mt-4">{own?<Btn v={active(it)?"pri":"ghost"} className="w-full" onClick={()=>use(it)}>{label(it)}</Btn>
+        :<Btn v={can?"gold":"ghost"} className="w-full" onClick={()=>buy(it)}>{can?<Ic n="ShoppingCart" className="w-4 h-4"/>:<Ic n="Lock" className="w-4 h-4"/>}{t("unlock")} · <span className="num">{it.price}</span></Btn>}</div>
+    </div>})}</div>
+    <div id="simulator">{s.owned.includes("calc")?<Calculator s={s}/>:
+      <Card className="relative overflow-hidden"><div className="absolute inset-0 grid-bg opacity-60 pointer-events-none"/><div className="relative flex flex-wrap items-center gap-4"><Ic n="Lock" className="w-8 h-8 text-slate-400"/><div className="flex-1"><h3 className="font-bold text-white">{t("sim_locked_t")}</h3><p className="text-sm text-slate-400">{t("sim_locked_x")}</p></div></div></Card>}</div>
+    <Card><H2 icon="Award" right={<span className="text-sm text-slate-400 num">{s.ach.length} / {ACH.length}</span>}>{t("ach_title")}</H2><p className="text-sm text-slate-400 -mt-2 mb-4">{t("ach_sub")}</p>
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">{ACH.map(a=>{const got=s.ach.includes(a.id);return <div key={a.id} className={`rounded-2xl border p-4 ${got?"border-gold/40 bg-gold/10":"border-white/10 bg-white/[.02]"}`}>
+        <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${got?"bg-gold/20 text-gold":"bg-white/5 text-slate-500"}`}><Ic n={got?a.icon:"Lock"} className="w-5 h-5"/></div>
+        <div className={`font-bold mt-3 text-sm ${got?"text-white":"text-slate-300"}`}>{AN[a.id][0]}</div><div className="text-xs text-slate-400 mt-0.5">{AN[a.id][1]}</div>
+        <div className="text-xs mt-2 flex items-center gap-2"><span className="text-acc font-bold">+{a.xp} XP</span><Coin n={"+"+a.c} className="text-xs"/></div></div>})}</div>
+    </Card>
+  </div>;
+}
+
+function TemplateView({id,toast}){
+  const tp=c("tpl")[id];
+  const copy=()=>{const tsv=[tp.head,...tp.rows].map(r=>r.join("\t")).join("\n");try{navigator.clipboard.writeText(tsv).then(()=>toast(t("copied"),"success"),()=>toast(t("copy_fail"),"warn"))}catch(e){toast(t("copy_fail"),"warn")}};
+  return <div><div className="text-sm text-acc font-semibold flex items-center gap-1.5"><Ic n="Unlock" className="w-4 h-4"/>{t("tpl_unlocked")}</div><h2 className="text-2xl font-extrabold text-white mt-1 pr-10">{itemName(id)}</h2>
+    <p className="text-sm text-slate-400 mt-1">{t("tpl_sub")}</p>
+    <div className="overflow-x-auto mt-4 rounded-xl border border-white/10"><table className="w-full text-sm"><thead><tr className="bg-white/5">{tp.head.map(h=><th key={h} className="text-left px-3 py-2 font-semibold text-slate-300 whitespace-nowrap">{h}</th>)}</tr></thead>
+      <tbody>{tp.rows.map((r,i)=><tr key={i} className="border-t border-white/5">{r.map((x,j)=><td key={j} className={`px-3 py-2 whitespace-nowrap ${j>=2?"text-right num":""} ${x.startsWith("=")?"text-acc font-mono text-xs":""}`}>{x||<span className="text-slate-600">—</span>}</td>)}</tr>)}</tbody></table></div>
+    <Btn className="w-full mt-5" onClick={copy}><Ic n="Copy" className="w-4 h-4"/>{t("copy")}</Btn></div>;
+}
+
+function Field({label,v,set,min,max,step=1,suf}){
+  return <div><div className="flex items-center justify-between gap-2 mb-1"><label className="text-xs text-slate-400 font-semibold">{label}</label>
+    <div className="flex items-center gap-1"><input aria-label={label} type="number" min={min} max={max} step={step} value={v} onChange={e=>set(e.target.value===""?0:+e.target.value)} className="fld !py-1.5 !px-2 w-24 text-right num"/><span className="text-xs text-slate-400 w-7">{suf}</span></div></div>
+    <input type="range" min={min} max={max} step={step} value={v} onChange={e=>set(+e.target.value)} aria-hidden="true" tabIndex={-1}/></div>;
+}
+
+function Calculator({s}){
+  const st=monthStats(s.tx,mkey(today()));const pr=s.profile||{};
+  const [cc,setC]=useState({start:500,monthly:100,rate:7,years:30});
+  const [f,setF]=useState({exp:Math.round(st.live)||Math.round(pr.exp||0)||700,pas:Math.round(st.pas)||Math.round(pr.pas||0),port:1000,monthly:150,rate:7});
+  const series=useMemo(()=>{let v=cc.start,ct=cc.start;const r=cc.rate/100/12;const pts=[{v,ct}];for(let m=1;m<=cc.years*12;m++){v=v*(1+r)+cc.monthly;ct+=cc.monthly;if(m%12===0)pts.push({v,ct})}return pts},[cc]);
+  const fin=series[series.length-1];const max=Math.max(1,fin.v);
+  const path=k=>series.map((p,i)=>`${i?"L":"M"}${(i/(series.length-1||1)*600).toFixed(1)},${(200-p[k]/max*190).toFixed(1)}`).join(" ");
+  const free=useMemo(()=>{let p=f.port;const r=f.rate/100/12;for(let m=0;m<=720;m++){if(p*0.04/12+f.pas>=f.exp)return m;p=p*(1+r)+f.monthly}return null},[f]);
+  const fd=free===null?null:new Date(new Date().getFullYear(),new Date().getMonth()+free,1);
+  return <div className="grid lg:grid-cols-2 gap-6">
+    <Card><H2 icon="Calculator">{t("calc_title")}</H2>
+      <div className="flex items-end gap-6 flex-wrap mb-4"><div><div className="text-xs text-slate-400">{t("final_val")}</div><div className="text-[clamp(28px,5vw,40px)] font-extrabold text-white num leading-none mt-1">{eur0(fin.v)}</div></div>
+        <div className="text-sm"><div className="text-slate-400">{t("paid_in")} <b className="text-white num">{eur0(fin.ct)}</b></div><div className="text-slate-400">{t("interest")} <b className="text-acc num">{eur0(fin.v-fin.ct)}</b></div></div></div>
+      <div className="relative h-40 mb-1"><svg viewBox="0 0 600 200" preserveAspectRatio="none" className="absolute inset-0 w-full h-full">
+        <path d={path("v")+" L600,200 L0,200 Z"} style={{fill:"rgb(var(--acc) / .18)"}}/><path d={path("v")} fill="none" style={{stroke:"rgb(var(--acc))"}} strokeWidth="3" vectorEffect="non-scaling-stroke"/>
+        <path d={path("ct")} fill="none" stroke="#94A3B8" strokeWidth="2" strokeDasharray="6 5" vectorEffect="non-scaling-stroke"/></svg></div>
+      <div className="flex justify-between text-xs text-slate-500 mb-5 gap-2"><span>{t("today_l")}</span><span className="flex gap-3"><span className="text-acc">{t("value_l")}</span><span>{t("deposits_l")}</span></span><span>{t("in_years")(cc.years)}</span></div>
+      <div className="space-y-4"><Field label={t("c_start")} v={cc.start} set={v=>setC({...cc,start:v})} min={0} max={20000} step={100} suf="€"/><Field label={t("c_monthly")} v={cc.monthly} set={v=>setC({...cc,monthly:v})} min={0} max={2000} step={10} suf="€"/><Field label={t("c_rate")} v={cc.rate} set={v=>setC({...cc,rate:v})} min={0} max={15} step={0.5} suf="%"/><Field label={t("c_period")} v={cc.years} set={v=>setC({...cc,years:Math.max(1,v)})} min={1} max={50} suf={t("yrs")}/></div>
+    </Card>
+    <Card><H2 icon="CalendarHeart">{t("free_title")}</H2>
+      <div className="rounded-2xl bg-gradient-to-br from-acc/20 to-gold/10 border border-acc/30 p-5 mb-5"><div className="text-xs text-slate-300">{t("free_cover")}</div>
+        <div className="text-[clamp(26px,5vw,38px)] font-extrabold text-white leading-tight mt-1">{free===0?t("already"):fd?`${t("monthsL")[fd.getMonth()]} ${fd.getFullYear()}`:t("over60")}</div>
+        {free>0&&<div className="text-sm text-slate-300 mt-1">{t("in_ym")(Math.floor(free/12),free%12)}</div>}</div>
+      <div className="space-y-4"><Field label={t("f_exp")} v={f.exp} set={v=>setF({...f,exp:v})} min={0} max={5000} step={10} suf="€"/><Field label={t("f_pas")} v={f.pas} set={v=>setF({...f,pas:v})} min={0} max={3000} step={5} suf="€"/><Field label={t("f_port")} v={f.port} set={v=>setF({...f,port:v})} min={0} max={100000} step={500} suf="€"/><Field label={t("f_monthly")} v={f.monthly} set={v=>setF({...f,monthly:v})} min={0} max={3000} step={10} suf="€"/><Field label={t("c_rate")} v={f.rate} set={v=>setF({...f,rate:v})} min={0} max={15} step={0.5} suf="%"/></div>
+      <p className="text-xs text-slate-500 mt-4">{t("f_note")}</p>
+    </Card>
+  </div>;
+}
+
+/* ---------- GAME TEASER ---------- */
+function Game({s,setS,toast,award,go,full}){
+  const [v,setV]=useState("");const [err,setErr]=useState("");
+  const join=e=>{e.preventDefault();const x=v.trim();
+    if(x.length<3||(x.includes("@")&&!x.startsWith("@")&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(x))){setErr(t("wl_err"));return}
+    setErr("");const first=!s.waitlist;setS(p=>({...p,waitlist:{id:x,date:today()}}));setV("");if(first)award(15,10,t("wl_joined"));else toast(t("wl_upd"),"success")};
+  const form=s.waitlist?<div className="pop rounded-2xl bg-acc/10 border border-acc/40 p-4 flex items-start gap-3"><Ic n="BadgeCheck" className="w-6 h-6 text-acc shrink-0"/><div><p className="font-bold text-white">{t("wl_ok")} <span className="text-acc break-all">{s.waitlist.id}</span></p><p className="text-sm text-slate-300 mt-0.5">{t("wl_txt")} <button onClick={()=>setS(p=>({...p,waitlist:null}))} className="underline text-slate-400 hover:text-white">{t("change")}</button></p></div></div>
+    :<form onSubmit={join} className="flex flex-col sm:flex-row gap-2"><input aria-label={t("wl_label")} className="fld flex-1 !bg-ink-950/70" placeholder={t("wl_ph")} value={v} onChange={e=>setV(e.target.value)}/><Btn type="submit" v="gold" className="h-12 px-5"><Ic n="BellRing" className="w-4 h-4"/>{t("wl_btn")}</Btn></form>;
+  return <section className="relative overflow-hidden rounded-[24px] border border-gold/25" style={{background:"linear-gradient(135deg,#0F172A 0%,#1E293B 55%,#2a1f08 100%)"}}>
+    <div className="absolute inset-0 grid-bg pointer-events-none" style={{maskImage:"linear-gradient(to bottom,#000,transparent)",WebkitMaskImage:"linear-gradient(to bottom,#000,transparent)"}}/>
+    <div className="absolute -right-24 -bottom-24 w-80 h-80 rounded-full bg-gold/20 blur-3xl pointer-events-none"/><div className="absolute -left-20 -top-20 w-64 h-64 rounded-full bg-acc/15 blur-3xl pointer-events-none"/>
+    <div className={`relative p-6 sm:p-10 ${full?"lg:p-14":""}`}>
+      <div className="grid lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] gap-8 items-center">
+        <div>
+          <span className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-extrabold text-gold border border-gold/50 bg-gold/10 rounded-full px-3 py-1.5"><span className="w-2 h-2 rounded-full bg-gold animate-pulse"/>UNDER CONSTRUCTION / COMING SOON TO GLOBAL MARKET</span>
+          <h2 className={`${full?"text-4xl sm:text-6xl":"text-3xl sm:text-5xl"} font-extrabold text-white mt-5 leading-[1.02]`}>RATESCAPE<span className="block text-xl sm:text-2xl text-slate-300 font-semibold mt-2">— Finance Game for Students</span></h2>
+          <p className="text-slate-300 mt-4 text-[16px] leading-relaxed max-w-xl">{t("game_desc")}</p>
+          <div className="mt-6 max-w-xl">{form}{err&&<p className="text-sm text-rose-300 mt-2">{err}</p>}<p className="text-xs text-slate-500 mt-2">{t("wl_local")}</p></div>
+          {!full&&<button onClick={()=>go("ratescape")} className="mt-5 text-sm font-semibold text-gold hover:text-white flex items-center gap-1 min-h-[44px]">{t("more")}<Ic n="ArrowRight" className="w-4 h-4"/></button>}
+        </div>
+        <Board/>
+      </div>
+      {full&&<div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 mt-10">{t("game_feats").map(([ic,ti,x])=><div key={ti} className="rounded-2xl bg-white/[.04] border border-white/10 p-4"><Ic n={ic} className="w-6 h-6 text-gold"/><h3 className="font-bold text-white mt-3">{ti}</h3><p className="text-sm text-slate-400 mt-1">{x}</p></div>)}</div>}
+    </div>
+  </section>;
+}
+
+function Board(){
+  const cells=t("board");
+  return <div className="relative aspect-square max-w-[340px] w-full mx-auto">
+    <div className="absolute inset-0 rounded-full border-2 border-dashed border-gold/30 animate-[spin_60s_linear_infinite]"/>
+    {cells.map((x,i)=>{const a=i/cells.length*2*Math.PI-Math.PI/2;return <span key={i} className={`absolute text-[10px] sm:text-[11px] font-bold rounded-md px-1.5 py-0.5 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap ${i%3===1?"bg-acc/20 text-acc":i%3===2?"bg-rose-500/15 text-rose-300":"bg-gold/15 text-gold"}`} style={{left:`${50+44*Math.cos(a)}%`,top:`${50+44*Math.sin(a)}%`}}>{x}</span>})}
+    <div className="absolute inset-[24%] rounded-full bg-ink-950/80 border border-white/10 flex flex-col items-center justify-center text-center shadow-[0_0_60px_-10px_rgba(245,158,11,.5)]">
+      <Ic n="Gamepad2" className="w-9 h-9 text-gold"/><span className="text-white font-extrabold mt-1">{t("board_c")}</span><span className="text-[11px] text-slate-400 px-4">{t("board_s")}</span></div>
+  </div>;
+}
+
+function Footer({s,setS,setModal,toast}){
+  const reset=()=>setModal(<div><h2 className="text-2xl font-extrabold text-white pr-10">{t("reset_t")}</h2><p className="text-slate-400 mt-2">{t("reset_x")}</p>
+    <div className="flex gap-2 mt-6"><Btn v="dang" className="flex-1" onClick={()=>{setS({...DEF,lang:s.lang});setModal(null);toast(t("reset_done"),"info")}}><Ic n="Trash2" className="w-4 h-4"/>{t("reset_yes")}</Btn><Btn v="ghost" className="flex-1" onClick={()=>setModal(null)}>{t("cancel")}</Btn></div></div>);
+  return <footer className="mt-10 mb-6 py-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-4 text-sm text-slate-500">
+    <p>{t("foot")}</p>
+    <button onClick={reset} className="flex items-center gap-1.5 hover:text-rose-300 min-h-[44px]"><Ic n="RotateCcw" className="w-4 h-4"/>{t("reset")}</button>
+  </footer>;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>

@@ -1,0 +1,185 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Hardened Global Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidDateStr(v) {
+      return v is string && v.size() == 10 && v.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function isBoundedStringList(arr, maxLen) {
+      return arr is list
+        && arr.size() <= maxLen
+        && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 32));
+    }
+
+    // 3. Entity Validation Blueprints
+    function isValidAcademyProfile(data) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'lang', 'dark', 'boardTheme',
+          'xp', 'coins', 'streak', 'lastVisitDate', 'iqQuizScore',
+          'completedModules', 'completedChallenges', 'unlockedItems', 'activeBadge',
+          'useDemo', 'baselineIncome', 'baselineCosts', 'baselinePassive',
+          'unlockedCards', 'gameStatsPlayed', 'gameStatsEscaped', 'gameStatsWon',
+          'gameXp', 'limitFood', 'limitPleasedad', 'limitSubs',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'lang', 'dark', 'boardTheme',
+          'xp', 'coins', 'streak', 'lastVisitDate', 'iqQuizScore',
+          'completedModules', 'completedChallenges', 'unlockedItems', 'activeBadge',
+          'useDemo', 'baselineIncome', 'baselineCosts', 'baselinePassive',
+          'unlockedCards', 'gameStatsPlayed', 'gameStatsEscaped', 'gameStatsWon',
+          'gameXp', 'limitFood', 'limitPleasedad', 'limitSubs',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.displayName is string && data.displayName.size() <= 80
+        && data.lang in ['sl', 'en']
+        && data.dark is bool
+        && data.boardTheme in ['race', 'gold']
+        && data.xp is number && data.xp >= 0 && data.xp <= 1000000
+        && data.coins is number && data.coins >= 0 && data.coins <= 1000000
+        && data.streak is number && data.streak >= 0 && data.streak <= 10000
+        && isValidDateStr(data.lastVisitDate)
+        && data.iqQuizScore is number && data.iqQuizScore >= -1 && data.iqQuizScore <= 20
+        && isBoundedStringList(data.completedModules, 10)
+        && isBoundedStringList(data.completedChallenges, 60)
+        && isBoundedStringList(data.unlockedItems, 20)
+        && data.activeBadge is string && data.activeBadge.size() >= 1 && data.activeBadge.size() <= 32 && data.activeBadge.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.useDemo is bool
+        && data.baselineIncome is number && data.baselineIncome >= 0 && data.baselineIncome <= 10000000
+        && data.baselineCosts is number && data.baselineCosts >= 0 && data.baselineCosts <= 10000000
+        && data.baselinePassive is number && data.baselinePassive >= 0 && data.baselinePassive <= 10000000
+        && isBoundedStringList(data.unlockedCards, 30)
+        && data.gameStatsPlayed is number && data.gameStatsPlayed >= 0 && data.gameStatsPlayed <= 100000
+        && data.gameStatsEscaped is number && data.gameStatsEscaped >= 0 && data.gameStatsEscaped <= 100000
+        && data.gameStatsWon is number && data.gameStatsWon >= 0 && data.gameStatsWon <= 100000
+        && data.gameXp is number && data.gameXp >= 0 && data.gameXp <= 1000000
+        && data.limitFood is number && data.limitFood >= 0 && data.limitFood <= 1000000
+        && data.limitPleasedad is number && data.limitPleasedad >= 0 && data.limitPleasedad <= 1000000
+        && data.limitSubs is number && data.limitSubs >= 0 && data.limitSubs <= 1000000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTransaction(data) {
+      return data.keys().hasAll([
+          'ownerId', 'title', 'amount', 'date', 'type', 'category', 'tag', 'recurring', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'title', 'amount', 'date', 'type', 'category', 'tag', 'recurring', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 100
+        && data.amount is number && data.amount > 0 && data.amount <= 10000000
+        && isValidDateStr(data.date)
+        && data.type in ['income', 'expense']
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 32 && data.category.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.tag in ['active', 'passive', 'need', 'want', 'liability']
+        && data.recurring is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // 4. User Profile Collection
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidAcademyProfile(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidAcademyProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'lang', 'dark', 'boardTheme',
+          'xp', 'coins', 'streak', 'lastVisitDate', 'iqQuizScore',
+          'completedModules', 'completedChallenges', 'unlockedItems', 'activeBadge',
+          'useDemo', 'baselineIncome', 'baselineCosts', 'baselinePassive',
+          'unlockedCards', 'gameStatsPlayed', 'gameStatsEscaped', 'gameStatsWon',
+          'gameXp', 'limitFood', 'limitPleasedad', 'limitSubs',
+          'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // 5. Private Cashflow Transactions Subcollection (Master Gate enforced)
+      match /transactions/{txId} {
+        allow get: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(txId)
+          && existing().ownerId == request.auth.uid
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow list: if isOwner(userId)
+          && isValidId(userId)
+          && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(txId)
+          && isValidTransaction(incoming())
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(txId)
+          && isValidTransaction(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'amount', 'date', 'type', 'category', 'tag', 'recurring', 'updatedAt'
+          ])
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow delete: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(txId)
+          && existing().ownerId == request.auth.uid
+          && exists(/databases/$(database)/documents/users/$(userId));
+      }
+    }
+  }
+}

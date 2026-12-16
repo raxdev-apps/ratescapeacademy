@@ -474,14 +474,15 @@ export default function App() {
               refreshGameSync();
               navigateTo('game');
             }}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-bold whitespace-nowrap shadow-xs transition-all ${
+            className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold whitespace-nowrap shadow-xs transition-all sm:px-4 sm:text-sm ${
               activeTab === 'game'
                 ? 'bg-[#161A17] text-white dark:bg-[#F2EFE7] dark:text-[#0E1311]'
                 : 'bg-[#E8700E] text-white shadow-[#E8700E]/20 hover:bg-[#CC5F07]'
             }`}
           >
-            <Play className="h-4 w-4" />
-            <span>{UI_TEXT.nav.playGame[lang]}</span>
+            <Play className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+            <span className="sm:hidden">{sl ? 'Igraj' : 'Play'}</span>
+            <span className="hidden sm:inline">{UI_TEXT.nav.playGame[lang]}</span>
           </button>
         </div>
       </header>
@@ -671,7 +672,6 @@ export default function App() {
                   if (tab === 'game') refreshGameSync();
                   navigateTo(tab);
                 }}
-                onCopySuccess={(msg) => showToast(msg)}
               />
             )}
           </motion.div>

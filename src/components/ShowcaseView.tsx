@@ -3,17 +3,12 @@ import {
   ArrowRight,
   Award,
   BookOpen,
-  Check,
   ChevronLeft,
   ChevronRight,
   Cloud,
-  Code2,
   Compass,
-  Copy,
-  Download,
   ExternalLink,
   Gamepad2,
-  Layers,
   LayoutDashboard,
   Monitor,
   Music,
@@ -22,7 +17,6 @@ import {
   Smartphone,
   Sparkles,
   TrendingUp,
-  Users,
   X,
   ZoomIn,
 } from 'lucide-react';
@@ -30,8 +24,6 @@ import {
   ACADEMY_PROMO_MEDIA,
   RATESCAPE_GALLERY,
   RATESCAPE_MEDIA,
-  RAXDEV_ACADEMY_CATALOG_ENTRY,
-  RAXDEV_ACADEMY_PRODUCT_HTML,
   type GalleryShot,
 } from '../data/gameGallery';
 import type { Lang, RatescapeGameProgress } from '../data/knowledgeAlbum';
@@ -41,20 +33,16 @@ interface ShowcaseViewProps {
   lang: Lang;
   gameProgress: RatescapeGameProgress;
   onNavigate: (tab: 'home' | 'dashboard' | 'school' | 'store' | 'game' | 'showcase') => void;
-  onCopySuccess?: (msg: string) => void;
 }
 
 export const ShowcaseView: React.FC<ShowcaseViewProps> = ({
   lang,
   gameProgress,
   onNavigate,
-  onCopySuccess,
 }) => {
   const sl = lang === 'sl';
   const [galleryTab, setGalleryTab] = useState<'bundle' | 'desktop' | 'mobile'>('bundle');
   const [lightboxShot, setLightboxShot] = useState<GalleryShot | null>(null);
-  const [showCatalogJson, setShowCatalogJson] = useState(false);
-  const [copiedJson, setCopiedJson] = useState(false);
 
   const visibleShots = RATESCAPE_GALLERY.filter((s) => s.device === galleryTab);
   const unlockedCards = Object.keys(gameProgress.cards).length;
@@ -85,38 +73,6 @@ export const ShowcaseView: React.FC<ShowcaseViewProps> = ({
     const idx = list.findIndex((g) => g.id === lightboxShot.id);
     if (idx === -1) return;
     setLightboxShot(list[(idx + delta + list.length) % list.length]);
-  };
-
-  const handleCopyCatalogJson = async () => {
-    try {
-      await navigator.clipboard.writeText(JSON.stringify(RAXDEV_ACADEMY_CATALOG_ENTRY, null, 2));
-      setCopiedJson(true);
-      onCopySuccess?.(
-        sl
-          ? 'RAXDEV catalog.json zapis kopiran v odložišče!'
-          : 'RAXDEV catalog.json entry copied to clipboard!'
-      );
-      window.setTimeout(() => setCopiedJson(false), 2400);
-    } catch {
-      // Ignore clipboard failure
-    }
-  };
-
-  const handleDownloadProductHtml = () => {
-    const blob = new Blob([RAXDEV_ACADEMY_PRODUCT_HTML], { type: 'text/html;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'index.html';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-    onCopySuccess?.(
-      sl
-        ? 'Preneseno: index.html za mapo izdelki/ratescape-academy/ v repozitoriju RAXDEV.'
-        : 'Downloaded index.html for izdelki/ratescape-academy/ in your RAXDEV repo.'
-    );
   };
 
   const features = [
@@ -442,107 +398,20 @@ export const ShowcaseView: React.FC<ShowcaseViewProps> = ({
                 </span>
               </button>
 
-              <div className="flex flex-1 flex-col justify-between gap-3 p-4">
-                <div>
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#14875B] dark:text-[#3DCB8F]">
-                    {shot.tag[lang]}
-                  </div>
-                  <p className="mt-1 text-xs leading-snug font-medium text-[#2C332E] dark:text-[#D9E0DC]">
-                    {shot.caption[lang]}
-                  </p>
+              <div className="p-4">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-[#14875B] dark:text-[#3DCB8F]">
+                  {shot.tag[lang]}
                 </div>
-
-                {shot.device === 'bundle' && (
-                  <a
-                    href={shot.src[lang]}
-                    download={`${shot.id === 'b01' ? 'ratescape-academy-keyart' : 'ratescape-academy-icon'}.jpg`}
-                    className="inline-flex items-center gap-1.5 self-start rounded-lg border border-[#DDD2BC] px-3 py-1.5 text-xs font-bold text-[#161A17] hover:bg-[#EDE5D4] dark:border-[#2B3631] dark:text-[#F2EFE7] dark:hover:bg-[#1E2723]"
-                  >
-                    <Download className="h-3.5 w-3.5" />
-                    {sl ? 'Prenesi sliko za RAXDEV' : 'Download asset for RAXDEV'}
-                  </a>
-                )}
+                <p className="mt-1 text-xs leading-snug font-medium text-[#2C332E] dark:text-[#D9E0DC]">
+                  {shot.caption[lang]}
+                </p>
               </div>
             </div>
           ))}
         </div>
       </section>
 
-      {/* 5. RAXDEV PUBLISH HELPER (Ready-to-paste catalog.json entry) */}
-      <section className="surface-card rounded-2xl p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#2B63C9]/12 text-[#2B63C9] dark:bg-[#5C96FF]/15 dark:text-[#5C96FF]">
-              <Code2 className="h-5 w-5" />
-            </div>
-            <div>
-              <h3 className="font-display text-lg font-bold text-[#161A17] dark:text-[#F2EFE7]">
-                {sl ? 'Pripravljeno za RAXDEV katalog (catalog.json)' : 'Ready for RAXDEV catalog (catalog.json)'}
-              </h3>
-              <p className="mt-0.5 text-xs text-[#5B625D] dark:text-[#A2ACA6]">
-                {sl
-                  ? 'Kopiraj celoten opis izdelka, dejstva in funkcije neposredno v svoj RAXDEV catalog.json za podstran /izdelki/ratescape-academy/.'
-                  : 'Copy the complete product entry, facts, and features directly into your RAXDEV catalog.json for /izdelki/ratescape-academy/.'}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setShowCatalogJson((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#DDD2BC] px-3.5 py-2 text-xs font-bold text-[#161A17] hover:bg-[#EDE5D4] dark:border-[#2B3631] dark:text-[#F2EFE7] dark:hover:bg-[#1E2723]"
-            >
-              <Layers className="h-3.5 w-3.5" />
-              {showCatalogJson ? (sl ? 'Skrij JSON' : 'Hide JSON') : sl ? 'Prikaži JSON' : 'Show JSON'}
-            </button>
-
-            <button
-              type="button"
-              onClick={handleDownloadProductHtml}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#14875B]/40 bg-[#14875B]/10 px-3.5 py-2 text-xs font-bold text-[#14875B] hover:bg-[#14875B]/20 dark:border-[#3DCB8F]/40 dark:bg-[#3DCB8F]/10 dark:text-[#3DCB8F]"
-            >
-              <Download className="h-3.5 w-3.5" />
-              {sl ? 'Prenesi izdelki/.../index.html' : 'Download product page HTML'}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => void handleCopyCatalogJson()}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#161A17] px-4 py-2 text-xs font-bold text-white hover:bg-[#2C332E] dark:bg-[#F2EFE7] dark:text-[#0E1311]"
-            >
-              {copiedJson ? <Check className="h-3.5 w-3.5 text-[#3DCB8F]" /> : <Copy className="h-3.5 w-3.5" />}
-              {copiedJson ? (sl ? 'Kopirano!' : 'Copied!') : sl ? 'Kopiraj za RAXDEV' : 'Copy for RAXDEV'}
-            </button>
-          </div>
-        </div>
-
-        <div className="surface-inset mt-4 grid gap-2 rounded-xl p-4 text-xs sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            { path: 'catalog.json', note: sl ? 'Dodaj v projects[]' : 'Add to projects[]' },
-            { path: 'izdelki/ratescape-academy/index.html', note: sl ? 'Predstavitvena podstran' : 'Product showcase page' },
-            { path: 'assets/products/ratescape-academy/keyart.jpg', note: sl ? 'Slika paketa (b01)' : 'Bundle box keyart (b01)' },
-            { path: 'assets/icons/apps/ratescape-academy.jpg', note: sl ? 'Ikona aplikacije (b02)' : 'App icon badge (b02)' },
-          ].map((item) => (
-            <div key={item.path} className="rounded-lg border border-[#DDD2BC] bg-[#FFFDF8] p-2.5 dark:border-[#2B3631] dark:bg-[#161D1A]">
-              <div className="font-mono text-[11px] font-bold text-[#14875B] dark:text-[#3DCB8F] break-all">
-                {item.path}
-              </div>
-              <div className="mt-0.5 text-[11px] text-[#5B625D] dark:text-[#A2ACA6]">
-                {item.note}
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {showCatalogJson && (
-          <pre className="surface-inset mt-4 max-h-80 overflow-auto rounded-xl p-4 font-mono text-xs leading-relaxed text-[#161A17] dark:text-[#D9E0DC]">
-            {JSON.stringify(RAXDEV_ACADEMY_CATALOG_ENTRY, null, 2)}
-          </pre>
-        )}
-      </section>
-
-      {/* 6. FINAL CTA BANNER (p-final) */}
+      {/* 5. FINAL CTA BANNER (p-final) */}
       <section className="surface-card flex flex-wrap items-center justify-between gap-6 rounded-3xl p-6 sm:p-8">
         <div>
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#14875B] dark:text-[#3DCB8F]">

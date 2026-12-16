@@ -186,7 +186,6 @@ export const RAXDEV_ACADEMY_CATALOG_ENTRY = {
   status: 'live',
   version: '2.0.0',
   path: '/ratescapeacademy/',
-  added: '2026-12-16',
   desc: {
     sl: 'Finančna akademija in interaktivni spremljevalec družabne igre RATESCAPE — sledilnik denarnega toka, šola vlaganja, Laboratorij ROI, 27 kartic znanja in simulator svobode.',
     en: 'Financial literacy academy and interactive companion to the RATESCAPE board game — cash-flow dashboard, money school, Deal ROI lab, 27 synced knowledge cards, and Freedom Date simulator.',

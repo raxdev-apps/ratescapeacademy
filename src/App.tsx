@@ -10,6 +10,7 @@ import {
   Home,
   LayoutDashboard,
   Moon,
+  Package,
   Play,
   RotateCcw,
   ShoppingBag,
@@ -23,6 +24,7 @@ import { DashboardView } from './components/DashboardView';
 import { GameView } from './components/GameView';
 import { HomeView } from './components/HomeView';
 import { SchoolView } from './components/SchoolView';
+import { ShowcaseView } from './components/ShowcaseView';
 import { StoreView } from './components/StoreView';
 import { ambientMusic, type AmbientPresetId } from './data/ambientMusic';
 import type { AcademyModule } from './data/curriculum';
@@ -54,7 +56,7 @@ import {
   type Transaction,
 } from './data/store';
 
-type MainTab = 'home' | 'dashboard' | 'school' | 'store' | 'game';
+type MainTab = 'home' | 'dashboard' | 'school' | 'store' | 'game' | 'showcase';
 
 interface ToastMessage {
   id: number;
@@ -65,7 +67,21 @@ interface ToastMessage {
 
 export default function App() {
   const [state, setState] = useState<AcademyState>(() => loadAcademyState());
-  const [activeTab, setActiveTab] = useState<MainTab>('home');
+  const [activeTab, setActiveTab] = useState<MainTab>(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const view = params.get('view');
+      const hash = window.location.hash.toLowerCase();
+      if (view === 'showcase' || hash === '#showcase' || hash === '#predstavitev') return 'showcase';
+      if (view === 'game' || hash === '#game') return 'game';
+      if (view === 'school' || hash === '#school') return 'school';
+      if (view === 'dashboard' || hash === '#dashboard') return 'dashboard';
+      if (view === 'store' || hash === '#store') return 'store';
+    } catch {
+      // Ignore URL parsing errors
+    }
+    return 'home';
+  });
   const [gameProgress, setGameProgress] = useState<RatescapeGameProgress>(() => readGameProgress());
   const [activeSave, setActiveSave] = useState<RatescapeActiveSave | null>(() => readActiveGameSave());
   const [toast, setToast] = useState<ToastMessage | null>(null);
@@ -399,13 +415,16 @@ export default function App() {
     { id: 'dashboard', label: UI_TEXT.nav.dashboard[lang], icon: LayoutDashboard },
     { id: 'school', label: UI_TEXT.nav.school[lang], icon: BookOpen },
     { id: 'store', label: UI_TEXT.nav.store[lang], icon: ShoppingBag },
+    { id: 'showcase', label: UI_TEXT.nav.showcase[lang], icon: Package },
   ];
+
+  const mobileNavItems = navItems.filter((item) => item.id !== 'showcase');
 
   return (
     <div className="min-h-screen text-[#161A17] transition-colors dark:text-[#F2EFE7]">
       <CelebrationBurst triggerKey={celebrationKey} />
 
-      {/* STRICT 3-ZONE TOP BAR CONTRACT: Exact RATESCAPE Logo (always -> Home) | 4 Nav Links | 1 Primary CTA */}
+      {/* STRICT 3-ZONE TOP BAR CONTRACT: Exact RATESCAPE Logo (always -> Home) | 5 Nav Links | 1 Primary CTA */}
       <header className="sticky top-0 z-40 border-b border-[#DDD2BC] bg-[#FFFDF8]/92 backdrop-blur-md dark:border-[#2B3631] dark:bg-[#131916]/92">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           {/* Zone 1: Authentic RATESCAPE Logo — ALWAYS navigates to Start Page */}
@@ -643,6 +662,18 @@ export default function App() {
                 onGamePlayingChange={handleGamePlayingChange}
               />
             )}
+
+            {activeTab === 'showcase' && (
+              <ShowcaseView
+                lang={lang}
+                gameProgress={gameProgress}
+                onNavigate={(tab) => {
+                  if (tab === 'game') refreshGameSync();
+                  navigateTo(tab);
+                }}
+                onCopySuccess={(msg) => showToast(msg)}
+              />
+            )}
           </motion.div>
         </AnimatePresence>
 
@@ -658,14 +689,24 @@ export default function App() {
                 ? 'Spremljevalec družabne igre RATESCAPE. Prijavi se z RAXDEV Google računom za shranjevanje v oblak.'
                 : 'Companion to the RATESCAPE board game. Sign in with your RAXDEV Google account for cloud sync.'}
           </p>
-          <button
-            type="button"
-            onClick={() => setConfirmResetOpen(true)}
-            className="inline-flex items-center gap-1 font-semibold hover:text-[#D93D26]"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            {sl ? 'Ponastavi lokalne podatke' : 'Reset local data'}
-          </button>
+          <div className="flex flex-wrap items-center gap-4">
+            <button
+              type="button"
+              onClick={() => navigateTo('showcase')}
+              className="inline-flex items-center gap-1 font-semibold text-[#14875B] hover:underline dark:text-[#3DCB8F]"
+            >
+              <Package className="h-3.5 w-3.5" />
+              {sl ? 'Predstavitev paketa' : 'Product Showcase'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirmResetOpen(true)}
+              className="inline-flex items-center gap-1 font-semibold hover:text-[#D93D26]"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              {sl ? 'Ponastavi lokalne podatke' : 'Reset local data'}
+            </button>
+          </div>
         </footer>
       </main>
 
@@ -675,7 +716,7 @@ export default function App() {
         aria-label="Mobile navigation"
       >
         {[
-          ...navItems,
+          ...mobileNavItems,
           { id: 'game' as const, label: sl ? 'Igra' : 'Game', icon: Gamepad2 },
         ].map((item) => {
           const Icon = item.icon;

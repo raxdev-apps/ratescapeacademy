@@ -6,6 +6,7 @@ export const UI_TEXT = {
     dashboard: { sl: 'Plošča', en: 'Dashboard' },
     school: { sl: 'Šola', en: 'School' },
     store: { sl: 'Trgovina', en: 'Store' },
+    showcase: { sl: 'Predstavitev', en: 'Showcase' },
     playGame: { sl: 'Igraj RATESCAPE', en: 'Play RATESCAPE' },
   },
   workspaceBar: {

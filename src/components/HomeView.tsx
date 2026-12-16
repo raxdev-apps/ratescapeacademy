@@ -43,7 +43,7 @@ interface HomeViewProps {
     escapePct: number;
     freedomScore: number;
   };
-  onNavigate: (tab: 'home' | 'dashboard' | 'school' | 'store' | 'game') => void;
+  onNavigate: (tab: 'home' | 'dashboard' | 'school' | 'store' | 'game' | 'showcase') => void;
   onGoogleSignIn: () => void;
   onCompleteIQQuiz: (score: number, total: number) => void;
   onSaveBaseline: (income: number, costs: number, passive: number) => void;
@@ -204,19 +204,19 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
   const heroSlides = [
     {
-      label: sl ? 'Glavni pogled' : 'Hero Keyart',
+      label: sl ? 'Paket škatla' : 'Bundle Box',
+      src: RATESCAPE_MEDIA.bundleBox[lang],
+      alt: sl ? 'RATESCAPE Academy zbirateljska škatla in paket' : 'RATESCAPE Academy collector bundle box',
+    },
+    {
+      label: sl ? 'Igra v živo' : 'Live Board',
       src: RATESCAPE_MEDIA.keyart[lang],
       alt: sl ? 'RATESCAPE družabna igra' : 'RATESCAPE board game',
     },
     {
-      label: sl ? 'Igralna plošča' : 'Live Board',
-      src: RATESCAPE_GALLERY[1].src[lang],
-      alt: RATESCAPE_GALLERY[1].caption[lang],
-    },
-    {
       label: sl ? 'Krog svobode' : 'Freedom Ring',
-      src: RATESCAPE_GALLERY[5].src[lang],
-      alt: RATESCAPE_GALLERY[5].caption[lang],
+      src: RATESCAPE_GALLERY[7].src[lang],
+      alt: RATESCAPE_GALLERY[7].caption[lang],
     },
   ];
 
@@ -441,7 +441,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 </div>
               </div>
 
-              {/* Overlapping Real Mobile Screenshot */}
+            {/* Overlapping Real Mobile Screenshot */}
               <div
                 className="absolute right-0 -bottom-2 hidden w-36 overflow-hidden rounded-2xl border-2 border-[#FFFDF8] bg-[#141A17] shadow-2xl shadow-black/30 transition-transform duration-200 ease-out sm:block md:w-44 dark:border-[#2B3631]"
                 style={{
@@ -449,8 +449,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 }}
               >
                 <img
-                  src={RATESCAPE_GALLERY[8].src[lang]}
-                  alt={RATESCAPE_GALLERY[8].caption[lang]}
+                  src={RATESCAPE_GALLERY[10].src[lang]}
+                  alt={RATESCAPE_GALLERY[10].caption[lang]}
                   referrerPolicy="no-referrer"
                   className="aspect-[9/19] w-full object-cover"
                   loading="eager"
@@ -458,22 +458,32 @@ export const HomeView: React.FC<HomeViewProps> = ({
               </div>
             </div>
 
-            {/* Interactive Showcase Slide Switcher */}
-            <div className="flex flex-wrap items-center gap-2">
-              {heroSlides.map((slide, idx) => (
-                <button
-                  key={slide.label}
-                  type="button"
-                  onClick={() => setHeroSlideIdx(idx)}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${
-                    heroSlideIdx === idx
-                      ? 'bg-[#161A17] text-white shadow-xs dark:bg-[#F2EFE7] dark:text-[#0E1311]'
-                      : 'border border-[#DDD2BC] bg-[#FFFDF8] text-[#4B534E] hover:bg-[#EDE5D4] dark:border-[#2B3631] dark:bg-[#161D1A] dark:text-[#B4BEB8]'
-                  }`}
-                >
-                  {slide.label}
-                </button>
-              ))}
+            {/* Interactive Showcase Slide Switcher + Direct Link to RAXDEV Product Subpage */}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                {heroSlides.map((slide, idx) => (
+                  <button
+                    key={slide.label}
+                    type="button"
+                    onClick={() => setHeroSlideIdx(idx)}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-all ${
+                      heroSlideIdx === idx
+                        ? 'bg-[#161A17] text-white shadow-xs dark:bg-[#F2EFE7] dark:text-[#0E1311]'
+                        : 'border border-[#DDD2BC] bg-[#FFFDF8] text-[#4B534E] hover:bg-[#EDE5D4] dark:border-[#2B3631] dark:bg-[#161D1A] dark:text-[#B4BEB8]'
+                    }`}
+                  >
+                    {slide.label}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate('showcase')}
+                className="inline-flex items-center gap-1 text-xs font-bold text-[#14875B] hover:underline dark:text-[#3DCB8F]"
+              >
+                <span>{sl ? 'Predstavitev paketa' : 'Product Showcase'}</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
             </div>
           </div>
         </div>

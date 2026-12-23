@@ -27,6 +27,8 @@ export interface AcademyState {
   xp: number;
   coins: number;
   streak: number;
+  /** the streak that was broken last, until it is saved or a new one reaches 3 days */
+  lostStreak: number;
   lastVisitDate: string;
   iqQuizScore: number | null;
   completedModules: string[];
@@ -338,6 +340,7 @@ export function createDefaultState(): AcademyState {
     xp: 0,
     coins: 50,
     streak: 1,
+    lostStreak: 0,
     lastVisitDate: getTodayKey(),
     iqQuizScore: null,
     completedModules: [],
@@ -367,17 +370,23 @@ export function loadAcademyState(): AcademyState {
     const parsed = JSON.parse(raw);
     const today = getTodayKey();
     let streak = Number(parsed.streak) || 1;
+    let lostStreak = Number(parsed.lostStreak) || 0;
     if (parsed.lastVisitDate && parsed.lastVisitDate !== today) {
       const prev = new Date(parsed.lastVisitDate);
       const curr = new Date(today);
       const diffDays = Math.round((curr.getTime() - prev.getTime()) / (1000 * 60 * 60 * 24));
       if (diffDays === 1) streak += 1;
-      else if (diffDays > 1) streak = 1;
+      else if (diffDays > 1) {
+        if (streak >= 2) lostStreak = streak;
+        streak = 1;
+      }
+      if (streak >= 3) lostStreak = 0;
     }
     return {
       ...fallback,
       ...parsed,
       streak,
+      lostStreak,
       lastVisitDate: today,
       baseline: {
         ...fallback.baseline,

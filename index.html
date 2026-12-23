@@ -4,13 +4,15 @@
     <!-- RAXDEV Cloud: ena Google prijava in shranjevanje v oblak za vse RAXDEV aplikacije -->
     <script>
       if (/^https?:$/.test(location.protocol)) {
-        var rxScript = document.createElement('script');
-        rxScript.src =
-          location.hostname === 'raxdev-apps.github.io'
-            ? '/assets/rx-cloud/rx-cloud.js'
-            : 'https://raxdev-apps.github.io/assets/rx-cloud/rx-cloud.js';
-        rxScript.async = true;
-        document.head.appendChild(rxScript);
+        // trgovina pred oblakom (async = false ohrani vrstni red)
+        ['rx-shop.js?v=1.2', 'rx-cloud.js'].forEach(function (file) {
+          var rxScript = document.createElement('script');
+          rxScript.src =
+            (location.hostname === 'raxdev-apps.github.io' ? '' : 'https://raxdev-apps.github.io') +
+            '/assets/rx-cloud/' + file;
+          rxScript.async = false;
+          document.head.appendChild(rxScript);
+        });
       }
     </script>
     <meta charset="UTF-8" />

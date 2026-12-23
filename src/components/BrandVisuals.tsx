@@ -3,6 +3,9 @@ import { ChevronRight } from 'lucide-react';
 import { formatEUR } from '../data/i18n';
 import type { Lang } from '../data/knowledgeAlbum';
 
+/** Sunglasses from the RAXDEV shop; every mouse in the academy wears them. */
+export const MouseGlasses = React.createContext(false);
+
 export type MouseMood = 'worried' | 'focused' | 'happy' | 'freedom';
 
 interface MouseMascotProps {
@@ -27,6 +30,7 @@ export const MouseMascot: React.FC<MouseMascotProps> = ({
   animate = true,
   className = '',
 }) => {
+  const glasses = React.useContext(MouseGlasses);
   const suitColor = {
     green: '#16a066',
     gold: '#c8900a',
@@ -207,6 +211,15 @@ export const MouseMascot: React.FC<MouseMascotProps> = ({
                 <path d="M-1.08 -0.62L-0.42 -0.86M1.08 -0.62L0.42 -0.86" stroke={outline} strokeWidth="0.13" strokeLinecap="round" />
               )}
             </>
+          )}
+
+          {/* Sunglasses (RAXDEV shop) */}
+          {glasses && (
+            <g>
+              <path d="M-1.75 -0.34H1.75" stroke="#161a17" strokeWidth="0.2" strokeLinecap="round" />
+              <path d="M-1.4 -0.36H-0.14V-0.02A0.63 0.6 0 0 1 -1.4 -0.02ZM0.14 -0.36H1.4V-0.02A0.63 0.6 0 0 1 0.14 -0.02Z" fill="#161a17" stroke="#161a17" strokeWidth="0.1" strokeLinejoin="round" />
+              <path d="M-1.16 -0.12L-0.8 -0.12M0.38 -0.12L0.74 -0.12" stroke="#ffffff" strokeWidth="0.13" strokeLinecap="round" opacity="0.75" />
+            </g>
           )}
 
           {/* Pink Nose */}

@@ -7,6 +7,7 @@ import {
   Copy,
   Flame,
   Gamepad2,
+  Gem,
   Home,
   LayoutDashboard,
   Moon,
@@ -18,7 +19,7 @@ import {
   X,
 } from 'lucide-react';
 import { AmbientAudioControl } from './components/AmbientAudioControl';
-import { RatescapeBrandLogo } from './components/BrandVisuals';
+import { MouseGlasses, RatescapeBrandLogo } from './components/BrandVisuals';
 import { CelebrationBurst } from './components/CelebrationBurst';
 import { DashboardView } from './components/DashboardView';
 import { GameView } from './components/GameView';
@@ -37,6 +38,7 @@ import {
   type RXAccountSnapshot,
 } from './data/rxCloud';
 import { UI_TEXT } from './data/i18n';
+import { getLooks, openRxShop, rxEarn, setRxHost, type RxLooks } from './data/rx';
 import {
   readActiveGameSave,
   readGameProgress,
@@ -99,6 +101,9 @@ export default function App() {
   const [rxAccount, setRxAccount] = useState<RXAccountSnapshot>(() => getRXAccountSnapshot());
   const [authBusy, setAuthBusy] = useState(false);
 
+  // RAXDEV shop: what is switched on
+  const [looks, setLooks] = useState<RxLooks>(() => getLooks());
+
   const lang = state.lang;
   const sl = lang === 'sl';
 
@@ -109,6 +114,21 @@ export default function App() {
       setToast((curr) => (curr && curr.id === id ? null : curr));
     }, 4500);
   }, []);
+
+  useEffect(() => {
+    setRxHost({
+      toast: showToast,
+      lostStreak: () => loadAcademyState().lostStreak,
+      restoreStreak: () => {
+        const saved = loadAcademyState();
+        const next = { ...saved, streak: saved.lostStreak + saved.streak, lostStreak: 0 };
+        saveAcademyState(next);
+        setState(next);
+      },
+      onLooks: setLooks,
+    });
+    return () => setRxHost(null);
+  }, [showToast]);
 
   // Always navigate cleanly & scroll to top (logo ALWAYS takes user to Home start page)
   const navigateTo = useCallback((tab: MainTab) => {
@@ -124,6 +144,10 @@ export default function App() {
     root.lang = state.lang;
     saveAcademyState(state);
   }, [state]);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('theme-emerald', looks.emerald);
+  }, [looks.emerald]);
 
   // Connect official RAXDEV Cloud (rx-cloud.js) — identical account & app-switcher across all RAXDEV apps
   useEffect(() => {
@@ -248,8 +272,10 @@ export default function App() {
       xp: prev.xp + (firstTime ? 60 : 15),
       coins: prev.coins + (firstTime ? 30 : 5),
     }));
-    const { progress } = unlockGameKnowledgeCards(['cashflow', 'apr'], 'academy');
+    const { progress, newlyUnlocked } = unlockGameKnowledgeCards(['cashflow', 'apr'], 'academy');
     setGameProgress(progress);
+    if (firstTime) rxEarn.iqTest();
+    rxEarn.cards(newlyUnlocked.length);
     if (score >= 3) triggerCelebration();
     showToast(
       sl
@@ -338,6 +364,7 @@ export default function App() {
       xp: prev.xp + 30,
       coins: prev.coins + 20,
     }));
+    rxEarn.challenge();
     triggerCelebration();
     showToast(sl ? 'Dnevni izziv opravljen! +30 XP · +20 CC' : 'Daily challenge complete! +30 XP · +20 CC');
   };
@@ -346,8 +373,11 @@ export default function App() {
     const alreadyDone = state.completedModules.includes(mod.id);
     const { progress, newlyUnlocked } = unlockGameKnowledgeCards(mod.unlocksCards, 'academy');
     setGameProgress(progress);
+    rxEarn.cards(newlyUnlocked.length);
 
     if (!alreadyDone) {
+      rxEarn.module();
+      if (state.completedModules.length + 1 >= 5) rxEarn.allModules();
       setState((prev) => ({
         ...prev,
         completedModules: [...prev.completedModules, mod.id],
@@ -369,6 +399,7 @@ export default function App() {
     const { progress, newlyUnlocked } = unlockGameKnowledgeCards([cardId], 'study');
     setGameProgress(progress);
     if (newlyUnlocked.length > 0) {
+      rxEarn.cards(newlyUnlocked.length);
       setState((prev) => ({ ...prev, xp: prev.xp + 15, coins: prev.coins + 5 }));
       showToast(
         sl
@@ -421,6 +452,7 @@ export default function App() {
   const mobileNavItems = navItems.filter((item) => item.id !== 'showcase');
 
   return (
+    <MouseGlasses.Provider value={looks.glasses}>
     <div className="min-h-screen text-[#161A17] transition-colors dark:text-[#F2EFE7]">
       <CelebrationBurst triggerKey={celebrationKey} />
 
@@ -511,6 +543,17 @@ export default function App() {
               <Coins className="h-3.5 w-3.5" />
               {state.coins} CC
             </span>
+
+            {looks.ready && (
+              <button
+                type="button"
+                onClick={openRxShop}
+                className="inline-flex items-center gap-1 text-[#14875B] hover:underline dark:text-[#3DCB8F]"
+              >
+                <Gem className="h-3.5 w-3.5" />
+                {sl ? 'RX trgovina' : 'RX shop'}
+              </button>
+            )}
 
             <span className="inline-flex items-center gap-1 tabular-nums text-[#E8700E] dark:text-[#FF9A3D]">
               <Flame className="h-3.5 w-3.5" />
@@ -650,6 +693,7 @@ export default function App() {
                 onActivateTheme={(theme) => setState((prev) => ({ ...prev, boardTheme: theme }))}
                 onActivateBadge={(badge) => setState((prev) => ({ ...prev, activeBadge: badge }))}
                 onOpenTemplate={(item) => setTemplateModal(item)}
+                onOpenRxShop={looks.ready ? openRxShop : undefined}
               />
             )}
 
@@ -851,5 +895,6 @@ export default function App() {
         </div>
       )}
     </div>
+    </MouseGlasses.Provider>
   );
 }

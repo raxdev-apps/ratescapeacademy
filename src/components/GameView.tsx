@@ -25,7 +25,9 @@ interface GameViewProps {
   onGamePlayingChange?: (playing: boolean) => void;
 }
 
-const LIVE_GAME_URL = './assets/aistudio/index_8257ccc4.html';
+/** Always the live game (same site, so both share the album), never a copy that would get old. */
+const LIVE_GAME_URL =
+  (window.location.hostname === 'raxdev-apps.github.io' ? '' : 'https://raxdev-apps.github.io') + '/ratescape/';
 
 export const GameView: React.FC<GameViewProps> = ({
   lang,

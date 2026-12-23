@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   Coins,
   Copy,
+  Gem,
   FileSpreadsheet,
   Lock,
   Palette,
@@ -30,6 +31,7 @@ interface StoreViewProps {
   onActivateTheme: (theme: 'race' | 'gold') => void;
   onActivateBadge: (badge: string) => void;
   onOpenTemplate: (item: StoreItem) => void;
+  onOpenRxShop?: () => void;
 }
 
 export const StoreView: React.FC<StoreViewProps> = ({
@@ -40,6 +42,7 @@ export const StoreView: React.FC<StoreViewProps> = ({
   onActivateTheme,
   onActivateBadge,
   onOpenTemplate,
+  onOpenRxShop,
 }) => {
   const lang: Lang = state.lang;
   const sl = lang === 'sl';
@@ -537,6 +540,30 @@ export const StoreView: React.FC<StoreViewProps> = ({
           })}
         </div>
       </section>
+
+      {/* SECTION 2b: SHARED RAXDEV SHOP (mRX · RX · 💎) — looks only */}
+      {onOpenRxShop && (
+        <section className="surface-card flex flex-col gap-4 rounded-2xl p-6 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="font-display text-xl font-bold text-[#161A17] dark:text-[#F2EFE7]">
+              {sl ? 'RX trgovina' : 'RX shop'}
+            </h2>
+            <p className="mt-1 max-w-xl text-sm text-[#5B625D] dark:text-[#A2ACA6]">
+              {sl
+                ? 'Z učenjem zbiraš tudi mRX, ki veljajo v vseh RAXDEV igrah kot RX in 💎. Tu so očala za miško, smaragdna tema in rešitev niza.'
+                : 'Learning also earns mRX, which become RX and 💎 for every RAXDEV game. Here: sunglasses for your mouse, the emerald theme and a streak saver.'}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onOpenRxShop}
+            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#14875B] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0F6E49] dark:bg-[#2AA876] dark:text-[#0B1913]"
+          >
+            <Gem className="h-4 w-4" />
+            {sl ? 'Odpri RX trgovino' : 'Open RX shop'}
+          </button>
+        </section>
+      )}
 
       {/* SECTION 3: REAL ACHIEVEMENTS */}
       <section className="surface-card rounded-2xl p-6 sm:p-8">

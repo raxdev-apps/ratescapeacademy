@@ -1,3 +1,4 @@
+import { RX_KEY, initRxShop } from './rx';
 import { ACADEMY_STORAGE_KEY, computeMonthlyMetrics, type AcademyState } from './store';
 
 /**
@@ -25,6 +26,7 @@ export interface RXCloudInitOptions {
   theme?: 'dark' | 'light' | 'auto' | 'bg' | (() => 'dark' | 'light');
   lang?: 'sl' | 'en' | (() => 'sl' | 'en');
   every?: number;
+  unpack?: (cloud: Record<string, string>, local: Record<string, string>) => Record<string, string>;
   isEmpty?: (snapshot: Record<string, string>) => boolean;
   describe?: (snapshot: Record<string, string>) => string;
   onRestore?: () => void;
@@ -104,15 +106,18 @@ function initRXCloudInstance(rx: RXCloudAPI) {
     notifySubscribers();
   });
 
+  initRxShop();
   rx.init({
     app: 'ratescape-academy',
-    keys: [ACADEMY_STORAGE_KEY],
+    keys: [ACADEMY_STORAGE_KEY, RX_KEY],
+    unpack: (cloud, local) => window.RXShop?.cloudJoin(RX_KEY, cloud, local) ?? cloud,
     mount: [],
     compact: true,
     size: 36,
     theme: () => (document.documentElement.classList.contains('dark') ? 'dark' : 'light'),
     lang: () => (document.documentElement.lang === 'sl' ? 'sl' : 'en'),
     isEmpty: (snap) => {
+      window.RXShop?.cloudSeen(RX_KEY, snap);
       const st = safeParseAcademy(snap[ACADEMY_STORAGE_KEY]);
       if (!st) return true;
       const hasProgress =
@@ -143,6 +148,7 @@ function initRXCloudInstance(rx: RXCloudAPI) {
       return parts.join(' · ');
     },
     onRestore: () => {
+      window.RXShop?.reread(RX_KEY);
       restoreCallback?.();
       notifySubscribers();
     },

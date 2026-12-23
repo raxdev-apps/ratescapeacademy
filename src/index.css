@@ -42,6 +42,27 @@
   --color-paper-border: #DCC99C;
 }
 
+/* Emerald theme (RAXDEV shop), light and dark */
+.theme-emerald {
+  --color-paper: #DDEFE4;
+  --color-paper-card: #F8FFFB;
+  --color-paper-soft: #CBE6D7;
+  --color-paper-border: #A3CDB6;
+  --color-walnut: #06251A;
+  --color-walnut-card: #0B3325;
+  --color-walnut-soft: #124534;
+  --color-walnut-border: #1F5F48;
+}
+.theme-emerald:not(.dark) .border-\[\#DDD2BC\] {
+  border-color: var(--color-paper-border);
+}
+.theme-emerald:not(.dark) header {
+  background-color: rgba(238, 250, 243, 0.94);
+}
+.theme-emerald.dark header {
+  background-color: rgba(8, 43, 31, 0.94);
+}
+
 body {
   font-family: var(--font-sans);
   overflow-x: hidden;

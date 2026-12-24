@@ -77,13 +77,13 @@ export function initRxShop(): void {
       'mRX zaslužiš z opravljenim modulom, dnevnim izzivom, finančnim IQ testom in novo kartico v albumu.',
       'Vsi moduli, kalkulatorji in tvoji podatki so vedno brezplačni. CashCoini ostanejo ločeni.',
       'Sončna očala so brezplačna po 7 dneh uporabe, smaragdna tema po 14.',
-      'Za vseh 5 opravljenih modulov dobiš 1 💎.',
+      'Za vseh 5 opravljenih modulov dobiš 10 💎.',
     ],
     en: [
       'You earn mRX for a passed module, the daily challenge, the financial IQ test and every new album card.',
       'All modules, calculators and your data are always free. CashCoins stay separate.',
       'Sunglasses are free after 7 days of use, the emerald theme after 14.',
-      'Passing all 5 modules gives you 1 💎.',
+      'Passing all 5 modules gives you 10 💎.',
     ],
   };
   try {

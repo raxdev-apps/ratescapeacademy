@@ -1,3 +1,4 @@
+import { Zn } from './components/Zn';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
@@ -7,7 +8,6 @@ import {
   Copy,
   Flame,
   Gamepad2,
-  Gem,
   Home,
   LayoutDashboard,
   Moon,
@@ -550,7 +550,7 @@ export default function App() {
                 onClick={openRxShop}
                 className="inline-flex items-center gap-1 text-[#14875B] hover:underline dark:text-[#3DCB8F]"
               >
-                <Gem className="h-3.5 w-3.5" />
+                <Zn t="💎" />
                 {sl ? 'RX trgovina' : 'RX shop'}
               </button>
             )}

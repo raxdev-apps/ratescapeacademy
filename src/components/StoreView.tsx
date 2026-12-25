@@ -1,10 +1,10 @@
+import { Zn } from './Zn';
 import React, { useMemo, useState } from 'react';
 import {
   Award,
   CheckCircle2,
   Coins,
   Copy,
-  Gem,
   FileSpreadsheet,
   Lock,
   Palette,
@@ -549,9 +549,9 @@ export const StoreView: React.FC<StoreViewProps> = ({
               {sl ? 'RX trgovina' : 'RX shop'}
             </h2>
             <p className="mt-1 max-w-xl text-sm text-[#5B625D] dark:text-[#A2ACA6]">
-              {sl
+              <Zn t={sl
                 ? 'Z učenjem zbiraš tudi mRX, ki veljajo v vseh RAXDEV igrah kot RX in 💎. Tu so očala za miško, smaragdna tema in rešitev niza.'
-                : 'Learning also earns mRX, which become RX and 💎 for every RAXDEV game. Here: sunglasses for your mouse, the emerald theme and a streak saver.'}
+                : 'Learning also earns mRX, which become RX and 💎 for every RAXDEV game. Here: sunglasses for your mouse, the emerald theme and a streak saver.'} />
             </p>
           </div>
           <button
@@ -559,7 +559,7 @@ export const StoreView: React.FC<StoreViewProps> = ({
             onClick={onOpenRxShop}
             className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#14875B] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0F6E49] dark:bg-[#2AA876] dark:text-[#0B1913]"
           >
-            <Gem className="h-4 w-4" />
+            <Zn t="💎" />
             {sl ? 'Odpri RX trgovino' : 'Open RX shop'}
           </button>
         </section>
